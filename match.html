@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mi Bar · 中西语吧台连连看</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#fdf6e9',
+            creamDark: '#f3e6cf',
+            creamCard: '#fffdf9',
+            espresso: '#3b2416',
+            espressoMid: '#5a3925',
+            terracotta: '#c85a32',
+            terracottaLight: '#faeae4',
+            olive: '#4a7c59',
+            oliveLight: '#e7f2ea',
+            amberBtn: '#e08a2e',
+          },
+          fontFamily: {
+            sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background: linear-gradient(180deg, #f4e7d2 0%, #fdf6e9 100%);
+      color: #3b2416;
+      font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tactile Retro Card Styling */
+    .card-tactile {
+      background: #fffdf9;
+      border: 2px solid #3b2416;
+      box-shadow: 0 4px 0 #3b2416;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.12s ease,
+                  background-color 0.15s ease,
+                  border-color 0.15s ease,
+                  opacity 0.35s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-tactile:active:not(:disabled) {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 2px 0 #3b2416;
+    }
+
+    .card-selected {
+      background: #faeae4 !important;
+      border-color: #c85a32 !important;
+      box-shadow: 0 4px 0 #c85a32, 0 0 0 3px rgba(200, 90, 50, 0.22) !important;
+      transform: translateY(-2px);
+    }
+
+    .card-matched {
+      background: #e7f2ea !important;
+      border-color: #4a7c59 !important;
+      color: #4a7c59 !important;
+      box-shadow: 0 2px 0 #4a7c59 !important;
+      opacity: 0.38;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    .card-wrong {
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 4px 0 #dc2626 !important;
+      animation: shakeX 0.36s ease-in-out;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    .btn-3d {
+      border: 2px solid #3b2416;
+      box-shadow: 0 3px 0 #3b2416;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3b2416;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== Sticky Header ==================== -->
+  <header class="sticky top-0 z-30 bg-espresso text-cream border-b-2 border-terracotta shadow-md">
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-terracotta border-2 border-cream flex items-center justify-center text-lg shrink-0 shadow-inner">
+          ☕
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-black leading-tight tracking-tight truncate">Mi Bar · 中西语吧台连连看</h1>
+          <p class="text-[10px] text-cream/80 font-medium truncate">点西语卡片或喇叭立即朗读发音</p>
+        </div>
+      </div>
+
+      <!-- Test Voice Button (Unlocks iOS/Mobile TTS) -->
+      <button id="btn-test-voice" type="button"
+        class="btn-3d bg-amberBtn text-espresso px-3 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1 shrink-0">
+        <span>🔊</span><span>测语音</span>
+      </button>
+    </div>
+
+    <!-- Score / Combo / Timer Bar -->
+    <div class="bg-[#2a190f] px-3 py-1.5 border-t border-cream/10">
+      <div class="max-w-lg mx-auto flex items-center justify-between text-xs font-bold">
+        <span>🏆 分数: <strong id="hud-score" class="text-[#fbd38d]">0</strong></span>
+        <span>🔥 连击: <strong id="hud-combo" class="text-[#f6ad55]">0</strong></span>
+        <span>⏱ 用时: <strong id="hud-timer" class="text-cream">00:00</strong></span>
+        <span>✅ 进度: <strong id="hud-progress" class="text-[#9ae6b4]">0/6</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl border-2 border-espresso font-extrabold text-xs shadow-xl max-w-[90vw] text-center animate-pop"></div>
+
+  <!-- ==================== Main Content ==================== -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-3 py-3 space-y-3">
+
+    <!-- Mode Switcher Tabs -->
+    <div class="grid grid-cols-2 gap-2">
+      <button id="tab-words" type="button"
+        class="mode-btn btn-3d py-2.5 rounded-2xl font-extrabold text-sm bg-terracotta text-cream">
+        🍷 单词配对
+      </button>
+      <button id="tab-phrases" type="button"
+        class="mode-btn btn-3d py-2.5 rounded-2xl font-extrabold text-sm bg-creamCard text-espresso">
+        💬 高频短语
+      </button>
+    </div>
+
+    <!-- Category Filter Pills (Words Mode Only) -->
+    <div id="cat-filter-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+    <!-- Instructions Strip -->
+    <div class="flex items-center justify-between bg-creamDark border border-espresso/25 rounded-xl px-3 py-1.5 text-[11px] font-semibold text-espressoMid">
+      <span>先点左列<strong class="text-espresso">西语</strong>，再点右列对应<strong class="text-espresso">中文</strong></span>
+      <span id="round-info" class="text-terracotta font-extrabold">6对/轮</span>
+    </div>
+
+    <!-- Two-Column Matching Board -->
+    <div class="grid grid-cols-2 gap-2.5 items-stretch">
+      <!-- Left Column: Spanish -->
+      <div class="space-y-2.5">
+        <div class="text-center text-[11px] font-black uppercase tracking-wider text-espressoMid bg-creamDark/80 py-1 rounded-lg border border-espresso/15">
+          🇪🇸 Español
+        </div>
+        <div id="col-es" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Right Column: Chinese -->
+      <div class="space-y-2.5">
+        <div class="text-center text-[11px] font-black uppercase tracking-wider text-espressoMid bg-creamDark/80 py-1 rounded-lg border border-espresso/15">
+          🇨🇳 中文
+        </div>
+        <div id="col-zh" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Controls -->
+    <div class="pt-2 grid grid-cols-2 gap-2.5">
+      <button id="btn-new-round" type="button"
+        class="btn-3d bg-espresso text-cream py-3 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-1.5">
+        <span>🔀</span><span>换一批</span>
+      </button>
+      <button id="btn-read-all" type="button"
+        class="btn-3d bg-olive text-cream py-3 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-1.5">
+        <span>📢</span><span>读全部本轮</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ==================== Completion Modal ==================== -->
+  <div id="complete-modal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-creamCard border-2 border-espresso rounded-3xl shadow-2xl w-full max-w-sm p-5 text-center space-y-4 animate-pop">
+      <div class="text-5xl">🎉</div>
+      <div>
+        <h2 class="text-xl font-black text-olive">¡Muy bien! 本轮完成</h2>
+        <p class="text-xs font-semibold text-espressoMid mt-1">所有吧台词汇都已成功配对</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-creamDark border border-espresso/20 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-espressoMid">⏱ 用时</div>
+          <div id="modal-time" class="text-base font-black text-espresso mt-0.5">00:00</div>
+        </div>
+        <div class="bg-creamDark border border-espresso/20 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-espressoMid">🎯 正确率</div>
+          <div id="modal-acc" class="text-base font-black text-olive mt-0.5">100%</div>
+        </div>
+        <div class="bg-creamDark border border-espresso/20 rounded-2xl p-2.5">
+          <div class="text-[10px] font-bold text-espressoMid">🔥 最高连击</div>
+          <div id="modal-combo" class="text-base font-black text-terracotta mt-0.5">0</div>
+        </div>
+      </div>
+
+      <button id="btn-play-again" type="button"
+        class="w-full btn-3d bg-terracotta text-cream py-3 rounded-2xl font-extrabold text-sm">
+        再来一局 →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Complete Bar Vocabulary & Phrases Dataset
+    // =========================================================================
+    const WORD_CATEGORIES = [
+      { id: 'all', label: '全部', icon: '📋' },
+      { id: 'cafe', label: '咖啡', icon: '☕' },
+      { id: 'cerveza', label: '啤酒', icon: '🍺' },
+      { id: 'refrescos', label: '软饮', icon: '🥤' },
+      { id: 'copas', label: '烈酒', icon: '🥃' },
+      { id: 'bolleria', label: '糕点', icon: '🥐' },
+      { id: 'varios', label: '零碎烟草', icon: '🛎️' },
+    ];
+
+    const WORDS_DATA = [
+      // Cafés
+      { id: 'w1', cat: 'cafe', es: 'Café solo', zh: '浓缩咖啡' },
+      { id: 'w2', cat: 'cafe', es: 'Solo largo', zh: '加量浓缩' },
+      { id: 'w3', cat: 'cafe', es: 'Café cortado', zh: '浓缩加奶' },
+      { id: 'w4', cat: 'cafe', es: 'Café con leche', zh: '牛奶咖啡' },
+      { id: 'w5', cat: 'cafe', es: 'Café americano', zh: '美式咖啡' },
+      { id: 'w6', cat: 'cafe', es: 'Café con hielo', zh: '冰咖啡' },
+      { id: 'w7', cat: 'cafe', es: 'Carajillo', zh: '烈酒咖啡' },
+
+      // Cervezas
+      { id: 'w8', cat: 'cerveza', es: 'Botellín', zh: '小瓶啤酒' },
+      { id: 'w9', cat: 'cerveza', es: 'Lata de cerveza', zh: '听装啤酒' },
+      { id: 'w10', cat: 'cerveza', es: 'Caña', zh: '小杯生啤' },
+      { id: 'w11', cat: 'cerveza', es: 'Tubo', zh: '直筒高杯生啤' },
+      { id: 'w12', cat: 'cerveza', es: 'Copa de cerveza', zh: '高脚杯生啤' },
+      { id: 'w13', cat: 'cerveza', es: 'Jarra', zh: '大扎啤酒' },
+
+      // Refrescos
+      { id: 'w14', cat: 'refrescos', es: 'Agua', zh: '矿泉水' },
+      { id: 'w15', cat: 'refrescos', es: 'Agua con gas', zh: '气泡水' },
+      { id: 'w16', cat: 'refrescos', es: 'Coca-Cola', zh: '可乐' },
+      { id: 'w17', cat: 'refrescos', es: 'Fanta', zh: '芬达汽水' },
+      { id: 'w18', cat: 'refrescos', es: 'Aquarius', zh: '运动饮料' },
+      { id: 'w19', cat: 'refrescos', es: 'Zumo', zh: '果汁' },
+      { id: 'w20', cat: 'refrescos', es: 'Mosto', zh: '葡萄汁' },
+      { id: 'w21', cat: 'refrescos', es: 'Bitter Kas', zh: '苦味汽水' },
+      { id: 'w22', cat: 'refrescos', es: 'Batido de chocolate', zh: '巧克力奶昔' },
+      { id: 'w23', cat: 'refrescos', es: 'Horchata de chufa', zh: '油莎豆饮' },
+      { id: 'w24', cat: 'refrescos', es: 'Red Bull', zh: '红牛' },
+
+      // Copas
+      { id: 'w25', cat: 'copas', es: 'Copa de J&B', zh: 'J&B威士忌' },
+      { id: 'w26', cat: 'copas', es: 'Copa de Soberano', zh: '白兰地' },
+      { id: 'w27', cat: 'copas', es: 'Copa de Castellana', zh: '茴香酒' },
+      { id: 'w28', cat: 'copas', es: 'Copa de Ron', zh: '朗姆酒' },
+      { id: 'w29', cat: 'copas', es: 'Copa de Baileys', zh: '百利甜酒' },
+      { id: 'w30', cat: 'copas', es: 'Chupito', zh: '一口杯烈酒' },
+
+      // Bollería
+      { id: 'w31', cat: 'bolleria', es: 'Bizcocho', zh: '传统蛋糕切片' },
+      { id: 'w32', cat: 'bolleria', es: 'Bizcocho bicolor', zh: '双色巧克力蛋糕' },
+      { id: 'w33', cat: 'bolleria', es: 'Valencianas', zh: '长条松软小蛋糕' },
+      { id: 'w34', cat: 'bolleria', es: 'Brazo de chocolate', zh: '巧克力瑞士卷' },
+      { id: 'w35', cat: 'bolleria', es: 'Magdalena', zh: '玛德琳小蛋糕' },
+
+      // Varios
+      { id: 'w36', cat: 'varios', es: 'Aceitunas', zh: '橄榄/餐前小菜' },
+      { id: 'w37', cat: 'varios', es: 'Cacahuetes', zh: '花生米' },
+      { id: 'w38', cat: 'varios', es: 'Servilletas', zh: '餐巾纸' },
+      { id: 'w39', cat: 'varios', es: 'Papel de fumar / OCB', zh: '卷烟纸' },
+      { id: 'w40', cat: 'varios', es: 'Tabaco / Cigarrillos', zh: '香烟' },
+      { id: 'w41', cat: 'varios', es: 'Encendedor / Mechero', zh: '打火机' },
+      { id: 'w42', cat: 'varios', es: 'Máquina de tabaco', zh: '自动香烟售卖机' },
+      { id: 'w43', cat: 'varios', es: 'Palillos', zh: '牙签' },
+      { id: 'w44', cat: 'varios', es: 'Agua de grifo', zh: '免费自来水' },
+    ];
+
+    const PHRASES_DATA = [
+      { id: 'p1', es: '¿Para tomar aquí o para llevar?', zh: '堂食还是打包？' },
+      { id: 'p2', es: '¿Le pongo algo para acompañar el café?', zh: '需要来点糕点配咖啡吗？' },
+      { id: 'p3', es: '¿En copa o en chupito?', zh: '要大杯还是小杯一口杯？' },
+      { id: 'p4', es: '¿Solo o con hielo?', zh: '纯饮还是加冰？' },
+      { id: 'p5', es: '¿Una caña o un tubo?', zh: '要小杯还是直筒杯？' },
+      { id: 'p6', es: '¿En efectivo o con tarjeta?', zh: '现金还是刷卡？' },
+      { id: 'p7', es: '¿Con hielo y limón?', zh: '加冰和柠檬吗？' },
+      { id: 'p8', es: '¿Me activa la máquina de tabaco, por favor?', zh: '麻烦帮我开一下香烟机？' },
+      { id: 'p9', es: '¿Tiene fuego / mechero?', zh: '请问有火或打火机吗？' },
+      { id: 'p10', es: '¿Me da unas servilletas, por favor?', zh: '请给我几张餐巾纸？' },
+      { id: 'p11', es: '¿Tienen papel OCB?', zh: '你们有OCB卷烟纸吗？' },
+      { id: 'p12', es: '¿Me pone unas aceitunas?', zh: '给我来点橄榄吗？' },
+      { id: 'p13', es: 'Un café con leche, por favor.', zh: '请给我一杯牛奶咖啡。' },
+      { id: 'p14', es: 'Ya está activada.', zh: '烟机已开。' },
+    ];
+
+    // =========================================================================
+    // 2. Web Audio Chime & Spanish SpeechSynthesis (es-ES, rate 0.9)
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime(type = 'match') {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'match') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.31);
+        } else if (type === 'wrong') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(175, now + 0.1);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'win') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.12, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.32);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + idx * 0.09);
+            o.stop(now + idx * 0.09 + 0.34);
+          });
+        }
+      } catch (_) {}
+    }
+
+    function pickSpanishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /^es-ES/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang)) || null;
+    }
+
+    function cleanSpeechText(text) {
+      return text.replace(/&/g, ' y ').replace(/\s*\/\s*/g, ', ');
+    }
+
+    function speakEs(text, { interrupt = true, rate = 0.9, onEnd = null } = {}) {
+      if (!text || !('speechSynthesis' in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      if (interrupt) {
+        window.speechSynthesis.cancel();
+      }
+      const utter = new SpeechSynthesisUtterance(cleanSpeechText(text));
+      utter.lang = 'es-ES';
+      utter.rate = rate;
+      const voice = pickSpanishVoice();
+      if (voice) utter.voice = voice;
+      if (onEnd) {
+        utter.onend = onEnd;
+        utter.onerror = onEnd;
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = () => pickSpanishVoice();
+    }
+
+    // =========================================================================
+    // 3. Game State & Helpers
+    // =========================================================================
+    const PAIRS_PER_ROUND = 6;
+    const $ = (id) => document.getElementById(id);
+
+    let state = {
+      mode: 'words', // 'words' | 'phrases'
+      category: 'all',
+      roundPairs: [],
+      matchedIds: new Set(),
+      selectedEsId: null,
+      selectedZhId: null,
+      locked: false,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      attempts: 0,
+      correct: 0,
+      seconds: 0,
+      timerHandle: null,
+      readingAll: false,
+    };
+
+    let toastTimer = null;
+    function showToast(msg, tone = 'info') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl border-2 border-espresso font-extrabold text-xs shadow-xl max-w-[90vw] text-center animate-pop ';
+      el.className += tone === 'ok'
+        ? 'bg-olive text-cream'
+        : tone === 'err'
+          ? 'bg-terracotta text-cream'
+          : 'bg-amberBtn text-espresso';
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.seconds = 0;
+      $('hud-timer').textContent = '00:00';
+      state.timerHandle = setInterval(() => {
+        state.seconds++;
+        $('hud-timer').textContent = formatTime(state.seconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerHandle) {
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+      }
+    }
+
+    function updateHUD() {
+      $('hud-score').textContent = state.score;
+      $('hud-combo').textContent = state.combo;
+      $('hud-progress').textContent = `${state.matchedIds.size}/${state.roundPairs.length}`;
+    }
+
+    // =========================================================================
+    // 4. Rendering
+    // =========================================================================
+    function renderCategoryPills() {
+      const bar = $('cat-filter-bar');
+      if (state.mode !== 'words') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = WORD_CATEGORIES.map(c => {
+        const active = c.id === state.category;
+        return `<button type="button" data-cat="${c.id}"
+          class="cat-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition ${
+            active
+              ? 'bg-espresso text-cream border-espresso shadow-sm'
+              : 'bg-creamCard text-espresso border-espresso/30'
+          }">${c.icon} ${c.label}</button>`;
+      }).join('');
+
+      bar.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.category = btn.dataset.cat;
+          renderCategoryPills();
+          startNewRound();
+        });
+      });
+    }
+
+    function getPool() {
+      if (state.mode === 'phrases') return PHRASES_DATA;
+      if (state.category === 'all') return WORDS_DATA;
+      return WORDS_DATA.filter(item => item.cat === state.category);
+    }
+
+    function startNewRound() {
+      state.readingAll = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      const pool = getPool();
+      const count = Math.min(PAIRS_PER_ROUND, pool.length);
+      const picked = shuffle(pool).slice(0, count);
+
+      state.roundPairs = picked;
+      state.matchedIds = new Set();
+      state.selectedEsId = null;
+      state.selectedZhId = null;
+      state.locked = false;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.attempts = 0;
+      state.correct = 0;
+
+      $('round-info').textContent = `${count}对/轮`;
+      $('complete-modal').classList.add('hidden');
+
+      renderBoard(shuffle(picked), shuffle(picked));
+      updateHUD();
+      startTimer();
+    }
+
+    function renderBoard(esList, zhList) {
+      const colEs = $('col-es');
+      const colZh = $('col-zh');
+
+      const isPhrase = state.mode === 'phrases';
+
+      colEs.innerHTML = esList.map(item => `
+        <div class="es-card card-tactile rounded-2xl p-2.5 flex items-center justify-between gap-1.5 min-h-[68px]"
+             data-id="${item.id}" role="button" tabindex="0">
+          <span class="font-extrabold text-espresso leading-snug ${isPhrase ? 'text-[12px]' : 'text-xs sm:text-sm'} break-words">${item.es}</span>
+          <button type="button" class="speak-btn shrink-0 w-7 h-7 rounded-lg bg-creamDark border border-espresso/25 flex items-center justify-center text-xs hover:bg-amberBtn active:scale-90"
+                  data-es="${item.es.replace(/"/g, '&quot;')}" aria-label="朗读 ${item.es.replace(/"/g, '&quot;')}">🔊</button>
+        </div>
+      `).join('');
+
+      colZh.innerHTML = zhList.map(item => `
+        <button type="button"
+                class="zh-card card-tactile w-full text-left rounded-2xl p-2.5 flex items-center min-h-[68px]"
+                data-id="${item.id}">
+          <span class="font-bold text-espresso leading-snug ${isPhrase ? 'text-[12px]' : 'text-xs sm:text-sm'} break-words">${item.zh}</span>
+        </button>
+      `).join('');
+
+      // Bind Spanish card clicks (select + instant TTS)
+      colEs.querySelectorAll('.es-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.speak-btn')) return;
+          const id = card.dataset.id;
+          const item = state.roundPairs.find(x => x.id === id);
+          if (item) speakEs(item.es, { interrupt: true, rate: 0.9 });
+          if (state.locked || state.matchedIds.has(id)) return;
+          selectEsCard(id);
+        });
+      });
+
+      // Bind dedicated speaker icon buttons (speak without altering match state)
+      colEs.querySelectorAll('.speak-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakEs(btn.dataset.es, { interrupt: true, rate: 0.9 });
+        });
+      });
+
+      // Bind Chinese card clicks
+      colZh.querySelectorAll('.zh-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const id = card.dataset.id;
+          if (state.locked || state.matchedIds.has(id)) return;
+          selectZhCard(id);
+        });
+      });
+    }
+
+    function clearSelectionStyles() {
+      document.querySelectorAll('.es-card, .zh-card').forEach(el => {
+        el.classList.remove('card-selected');
+      });
+    }
+
+    function selectEsCard(id) {
+      state.selectedEsId = id;
+      document.querySelectorAll('.es-card').forEach(el => {
+        el.classList.toggle('card-selected', el.dataset.id === id && !state.matchedIds.has(id));
+      });
+      if (state.selectedZhId) evaluateMatch();
+    }
+
+    function selectZhCard(id) {
+      state.selectedZhId = id;
+      document.querySelectorAll('.zh-card').forEach(el => {
+        el.classList.toggle('card-selected', el.dataset.id === id && !state.matchedIds.has(id));
+      });
+      if (state.selectedEsId) evaluateMatch();
+    }
+
+    function evaluateMatch() {
+      const esId = state.selectedEsId;
+      const zhId = state.selectedZhId;
+      if (!esId || !zhId) return;
+
+      const esCard = document.querySelector(`.es-card[data-id="${esId}"]`);
+      const zhCard = document.querySelector(`.zh-card[data-id="${zhId}"]`);
+
+      state.attempts++;
+
+      if (esId === zhId) {
+        // Matched!
+        state.correct++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.score += 10 + (state.combo - 1) * 5;
+        state.matchedIds.add(esId);
+
+        esCard.classList.remove('card-selected');
+        zhCard.classList.remove('card-selected');
+        esCard.classList.add('card-matched');
+        zhCard.classList.add('card-matched');
+
+        playChime('match');
+        showToast(state.combo > 1 ? `✅ 配对成功！连击 ×${state.combo}` : '✅ ¡Perfecto! 配对成功', 'ok');
+
+        state.selectedEsId = null;
+        state.selectedZhId = null;
+        updateHUD();
+
+        if (state.matchedIds.size === state.roundPairs.length) {
+          stopTimer();
+          setTimeout(showCompletionModal, 420);
+        }
+      } else {
+        // Mismatch!
+        state.locked = true;
+        state.combo = 0;
+        esCard.classList.remove('card-selected');
+        zhCard.classList.remove('card-selected');
+        esCard.classList.add('card-wrong');
+        zhCard.classList.add('card-wrong');
+
+        playChime('wrong');
+        showToast('❌ 不匹配，再试一次', 'err');
+        updateHUD();
+
+        setTimeout(() => {
+          esCard.classList.remove('card-wrong');
+          zhCard.classList.remove('card-wrong');
+          state.selectedEsId = null;
+          state.selectedZhId = null;
+          state.locked = false;
+        }, 420);
+      }
+    }
+
+    function showCompletionModal() {
+      playChime('win');
+      const acc = state.attempts === 0 ? 100 : Math.round((state.correct / state.attempts) * 100);
+      $('modal-time').textContent = formatTime(state.seconds);
+      $('modal-acc').textContent = `${acc}%`;
+      $('modal-combo').textContent = state.maxCombo;
+      $('complete-modal').classList.remove('hidden');
+    }
+
+    function readAllRemaining() {
+      const remaining = state.roundPairs.filter(i => !state.matchedIds.has(i.id));
+      if (remaining.length === 0) {
+        showToast('本轮已经全部配对完成啦！', 'info');
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        showToast('当前浏览器不支持语音播报', 'err');
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      state.readingAll = true;
+      showToast(`📢 正在慢速朗读剩余 ${remaining.length} 项...`, 'info');
+
+      let idx = 0;
+      function next() {
+        if (!state.readingAll || idx >= remaining.length) {
+          state.readingAll = false;
+          return;
+        }
+        const item = remaining[idx++];
+        // Subtle visual highlight on current card
+        document.querySelectorAll('.es-card').forEach(c => {
+          c.style.outline = c.dataset.id === item.id ? '3px solid #4a7c59' : '';
+        });
+        speakEs(item.es, {
+          interrupt: false,
+          rate: 0.78,
+          onEnd: () => {
+            setTimeout(next, 260);
+          }
+        });
+      }
+      next();
+    }
+
+    // =========================================================================
+    // 5. Event Listeners
+    // =========================================================================
+    $('btn-test-voice').addEventListener('click', () => {
+      getAudioCtx();
+      speakEs('Hola, bienvenido al bar. Un café solo, por favor.', { interrupt: true, rate: 0.9 });
+      showToast('🔊 已解锁并测试西语语音', 'ok');
+    });
+
+    $('tab-words').addEventListener('click', () => {
+      if (state.mode === 'words') return;
+      state.mode = 'words';
+      $('tab-words').classList.add('bg-terracotta', 'text-cream');
+      $('tab-words').classList.remove('bg-creamCard', 'text-espresso');
+      $('tab-phrases').classList.remove('bg-terracotta', 'text-cream');
+      $('tab-phrases').classList.add('bg-creamCard', 'text-espresso');
+      renderCategoryPills();
+      startNewRound();
+    });
+
+    $('tab-phrases').addEventListener('click', () => {
+      if (state.mode === 'phrases') return;
+      state.mode = 'phrases';
+      $('tab-phrases').classList.add('bg-terracotta', 'text-cream');
+      $('tab-phrases').classList.remove('bg-creamCard', 'text-espresso');
+      $('tab-words').classList.remove('bg-terracotta', 'text-cream');
+      $('tab-words').classList.add('bg-creamCard', 'text-espresso');
+      renderCategoryPills();
+      startNewRound();
+    });
+
+    $('btn-new-round').addEventListener('click', () => {
+      getAudioCtx();
+      startNewRound();
+      showToast('🔀 已切换新一批词汇', 'info');
+    });
+
+    $('btn-read-all').addEventListener('click', () => {
+      getAudioCtx();
+      readAllRemaining();
+    });
+
+    $('btn-play-again').addEventListener('click', () => {
+      getAudioCtx();
+      startNewRound();
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategoryPills();
+      startNewRound();
+    });
+  </script>
+</body>
+</html>
