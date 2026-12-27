@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mi Bar Español · 西班牙酒吧模拟经营与西语学习</title>
-  <!-- 引入 Tailwind CSS -->
+  <!-- 加载 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入 Inter 字体 -->
+  <!-- 加载 Inter 字体 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,16 +15,18 @@
       theme: {
         extend: {
           colors: {
-            parchment: '#FDF6EC',
-            cream: '#F8ECD9',
-            espresso: '#4A3222',
-            espressoLight: '#6B4C35',
-            terracotta: '#D96B43',
-            terracottaDark: '#B8522E',
-            gold: '#F2C94C',
-            goldDark: '#D4A82B',
-            sage: '#4F772D',
-            sageLight: '#E8F0E1',
+            creamBg: '#FDF6EC',
+            creamCard: '#FFFDF8',
+            creamSoft: '#F6EADB',
+            espresso: '#3E2723',
+            espressoMid: '#5D4037',
+            espressoBorder: '#6D4C41',
+            terracotta: '#C84B31',
+            terracottaLight: '#FBEAE6',
+            olive: '#556B2F',
+            oliveLight: '#EEF2E6',
+            amberBtn: '#D9822B',
+            amberLight: '#FDEBD0',
           },
           fontFamily: {
             sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
@@ -36,423 +38,602 @@
   <style>
     body {
       background-color: #FDF6EC;
-      color: #4A3222;
+      color: #3E2723;
       font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* 柔和纸张卡片阴影 */
-    .bar-card {
-      background: #FFFFFF;
-      border: 2px solid #E6D5BE;
-      box-shadow: 0 4px 14px rgba(74, 50, 34, 0.06);
+    .retro-card {
+      background: #FFFDF8;
+      border: 2px solid #6D4C41;
+      box-shadow: 0 4px 0 rgba(62, 39, 35, 0.14);
     }
-    /* 自定义滚动条 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .retro-btn-amber {
+      background: linear-gradient(180deg, #E6953E 0%, #D9822B 100%);
+      border: 2px solid #3E2723;
+      box-shadow: 0 3px 0 #3E2723;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
-    ::-webkit-scrollbar-track {
-      background: #F8ECD9;
-      border-radius: 999px;
+    .retro-btn-amber:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3E2723;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #CBB092;
-      border-radius: 999px;
+    .retro-btn-espresso {
+      background: #3E2723;
+      color: #FDF6EC;
+      border: 2px solid #3E2723;
+      box-shadow: 0 3px 0 #261614;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .retro-btn-espresso:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #261614;
+    }
+    .retro-btn-olive {
+      background: #556B2F;
+      color: #FFFDF8;
+      border: 2px solid #3E2723;
+      box-shadow: 0 3px 0 #3E2723;
+    }
+    .retro-btn-olive:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3E2723;
     }
     @keyframes popIn {
-      0% { transform: scale(0.92); opacity: 0; }
+      0% { transform: scale(0.96); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop {
-      animation: popIn 0.25s ease-out forwards;
+      animation: popIn 0.2s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .svg-icon {
+      width: 44px;
+      height: 44px;
+      display: block;
+    }
+    .svg-icon-sm {
+      width: 28px;
+      height: 28px;
+      display: block;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col pb-20">
 
-  <!-- 顶部状态栏与导航 -->
-  <header class="sticky top-0 z-30 bg-espresso text-parchment shadow-md">
-    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-      <!-- Logo -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-terracotta flex items-center justify-center text-2xl shadow-inner">
+  <!-- 顶部标题栏 -->
+  <header class="sticky top-0 z-30 bg-espresso text-creamBg border-b-2 border-espressoMid shadow-md">
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-amberBtn border-2 border-creamBg flex items-center justify-center text-2xl shrink-0">
           ☕
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight">Mi Bar Español</h1>
-          <p class="text-[11px] sm:text-xs text-cream/80">西班牙酒吧模拟经营 · 中西对照</p>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold leading-tight tracking-tight truncate">Mi Bar Español</h1>
+          <p class="text-[11px] text-amberLight/90 truncate">西班牙酒吧模拟经营 · 6大类全量菜单</p>
         </div>
       </div>
-
-      <!-- 实时数据条 -->
-      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
-        <div class="bg-espressoLight/90 border border-cream/20 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5">
-          <span>🔥</span>
-          <span id="stat-streak">0</span>
-          <span class="hidden sm:inline text-cream/70 font-normal">连胜</span>
-        </div>
-        <div class="bg-espressoLight/90 border border-gold/40 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-gold">
-          <span>🪙</span>
-          <span id="stat-earnings">0.00 €</span>
-        </div>
-        <div class="bg-espressoLight/90 border border-cream/20 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5">
-          <span>🎯</span>
-          <span id="stat-accuracy">100%</span>
-        </div>
-      </div>
+      <button id="header-test-voice" type="button"
+        class="bg-amberBtn text-espresso border-2 border-creamBg px-2.5 py-1.5 rounded-xl text-xs font-extrabold active:scale-95 transition flex items-center gap-1 shrink-0">
+        🔊 <span>测语音</span>
+      </button>
     </div>
 
-    <!-- 模式切换标签栏 -->
-    <nav class="bg-[#3B2619] border-t border-cream/10">
-      <div class="max-w-5xl mx-auto px-3 sm:px-5 flex gap-1 sm:gap-2 overflow-x-auto">
-        <button data-tab="game" class="tab-btn active-tab flex-1 sm:flex-none px-4 py-2.5 text-sm font-bold border-b-4 border-terracotta text-white transition whitespace-nowrap">
-          🎮 模拟点单
-        </button>
-        <button data-tab="guide" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 text-sm font-bold border-b-4 border-transparent text-cream/70 hover:text-white transition whitespace-nowrap">
-          📖 价格速查手册
-        </button>
-        <button data-tab="summary" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 text-sm font-bold border-b-4 border-transparent text-cream/70 hover:text-white transition whitespace-nowrap">
-          📊 今日战绩
-        </button>
+    <!-- 实时战绩条 -->
+    <div class="bg-[#2D1C19] px-3 py-1.5 border-t border-creamBg/10">
+      <div class="max-w-lg mx-auto flex items-center justify-between text-xs font-bold">
+        <span>👥 完成: <strong id="top-served" class="text-amberLight">0</strong></span>
+        <span>🎯 正确率: <strong id="top-acc" class="text-amberLight">100%</strong></span>
+        <span>💰 营业额: <strong id="top-revenue" class="text-amberLight">0.00 €</strong></span>
       </div>
-    </nav>
+    </div>
   </header>
 
+  <!-- Toast 提示框 -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl border-2 border-espresso font-extrabold text-sm shadow-xl max-w-[90vw] text-center animate-pop"></div>
+
   <!-- 主内容区 -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+  <main class="flex-1 max-w-lg w-full mx-auto px-3 py-3 space-y-3">
 
-    <!-- 全局提示 Toast（替代 alert） -->
-    <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base transition-all animate-pop max-w-[90vw] text-center"></div>
+    <!-- ==================== Tab 1: 模拟营业 ==================== -->
+    <section id="tab-game" class="space-y-3">
 
-    <!-- ===================== 视图 1：模拟点单 (Bar Shift) ===================== -->
-    <section id="view-game" class="space-y-4 sm:space-y-5">
-
-      <!-- 顾客与对话气泡区 -->
-      <div class="bar-card rounded-2xl p-4 sm:p-5 relative overflow-hidden">
-        <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-          <!-- 顾客头像 -->
-          <div class="flex sm:flex-col items-center gap-3 sm:gap-1 shrink-0">
-            <div id="customer-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-cream border-2 border-espresso/15 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+      <!-- 顾客点单气泡 -->
+      <div class="retro-card rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-start gap-3">
+          <div class="shrink-0 flex flex-col items-center">
+            <div id="cust-avatar" class="w-14 h-14 rounded-2xl bg-creamSoft border-2 border-espressoBorder flex items-center justify-center text-3xl">
               👨🏻
             </div>
-            <span id="customer-name" class="text-xs font-bold bg-espresso/10 text-espresso px-2.5 py-0.5 rounded-full">
+            <span id="cust-name" class="mt-1 text-[11px] font-bold bg-espresso/10 text-espresso px-2 py-0.5 rounded-full">
               Carlos
             </span>
           </div>
 
-          <!-- 对话气泡 -->
-          <div class="flex-1 w-full bg-parchment border-2 border-espresso/15 rounded-2xl p-3.5 sm:p-4 relative">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <p id="order-spanish" class="text-base sm:text-xl font-extrabold text-espresso leading-snug">
-                ¡Hola! ¿Me pones un café cortado y una caña, por favor?
-              </p>
-              <!-- 语音朗读按钮 -->
-              <button id="btn-speak" type="button" title="听西语发音"
-                class="shrink-0 bg-espresso text-parchment hover:bg-espressoLight active:scale-95 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                🔊 <span>听发音</span>
-              </button>
-            </div>
-
-            <!-- 可切换的中文提示与谐音 -->
-            <div id="hint-panel" class="hidden mt-3 pt-3 border-t border-espresso/10 text-xs sm:text-sm space-y-1 animate-pop">
-              <div class="font-bold text-terracottaDark" id="order-chinese"></div>
-              <div class="text-espressoLight font-medium" id="order-phonetic"></div>
-            </div>
-
-            <!-- 控制按钮行 -->
-            <div class="mt-3 flex flex-wrap items-center gap-2">
-              <button id="btn-toggle-hint" type="button"
-                class="bg-gold/25 hover:bg-gold/40 border border-goldDark/40 text-espresso px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1">
-                💡 <span>显示/隐藏 中文与谐音</span>
-              </button>
-              <button id="btn-next-customer" type="button"
-                class="bg-cream hover:bg-espresso/10 text-espressoLight px-3 py-1.5 rounded-xl text-xs font-semibold transition">
-                ⏭ 换一位客人
-              </button>
+          <div class="flex-1 min-w-0 bg-creamSoft border-2 border-espressoBorder/35 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold text-olive uppercase tracking-wider mb-1">客人说需求（无价格）</div>
+            <p id="order-es-text" class="text-sm sm:text-base font-extrabold text-espresso leading-snug">
+              Hola, ponme un café con leche, por favor.
+            </p>
+            <div id="order-hint-box" class="hidden mt-2 pt-2 border-t border-espressoBorder/25 text-xs space-y-1 animate-pop">
+              <div id="order-zh-text" class="font-bold text-terracotta"></div>
+              <div id="order-ph-text" class="font-medium text-espressoMid"></div>
             </div>
           </div>
         </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-guest-speak" type="button"
+            class="retro-btn-amber text-espresso font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+            🗣️ <span>听客人说</span>
+          </button>
+          <button id="btn-toggle-hint" type="button"
+            class="bg-creamSoft hover:bg-amberLight border-2 border-espressoBorder text-espresso font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1">
+            💡 <span>显示中文</span>
+          </button>
+        </div>
+
+        <button id="btn-skip-order" type="button"
+          class="w-full bg-creamCard hover:bg-creamSoft border border-espressoBorder/50 text-espressoMid font-bold py-1.5 rounded-xl text-xs">
+          ⏭ 换一位客人
+        </button>
       </div>
 
-      <!-- 游戏阶段容器：点单阶段 vs 收银结账阶段 -->
-      <div id="stage-serving" class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
-
-        <!-- 左侧：酒吧柜台菜单 (占2列) -->
-        <div class="lg:col-span-2 bar-card rounded-2xl p-3.5 sm:p-4 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
-              🍹 吧台菜单 <span class="text-xs font-normal text-espressoLight">(点击添加至托盘)</span>
+      <!-- 阶段 A：点选上菜 -->
+      <div id="phase-serve" class="space-y-3">
+        <!-- 当前托盘 -->
+        <div class="retro-card rounded-2xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5">
+              🍽️ 当前托盘 (<span id="tray-count">0</span>)
             </h2>
-          </div>
-
-          <!-- 分类标签 -->
-          <div id="menu-categories" class="flex gap-1.5 overflow-x-auto pb-2 mb-3">
-            <!-- JS 动态渲染 -->
-          </div>
-
-          <!-- 商品按钮网格 -->
-          <div id="menu-items-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <!-- JS 动态渲染 -->
-          </div>
-        </div>
-
-        <!-- 右侧：服务托盘 -->
-        <div class="bar-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between bg-[#FFFDF9]">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-1.5">
-                🍽️ 服务托盘
-              </h2>
-              <button id="btn-clear-tray" type="button" class="text-xs font-semibold text-terracotta hover:underline">
-                清空托盘
-              </button>
-            </div>
-
-            <!-- 托盘物品列表 -->
-            <div id="tray-list" class="space-y-2 min-h-[160px] max-h-[280px] overflow-y-auto pr-1">
-              <div class="text-center text-xs text-espressoLight/70 py-10">
-                托盘是空的，请从左侧菜单<br/>点击客人点的商品或服务
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-4 pt-3 border-t-2 border-dashed border-espresso/15 space-y-2.5">
-            <div class="flex items-center justify-between text-sm font-extrabold">
-              <span>当前商品数：</span>
-              <span id="tray-count" class="text-terracotta">0 件</span>
-            </div>
-            <button id="btn-serve-order" type="button"
-              class="w-full bg-terracotta hover:bg-terracottaDark active:scale-[0.98] text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-sm sm:text-base">
-              🛎️ <span>确认上菜 · 去结账</span>
+            <button id="btn-clear-tray" type="button" class="text-xs font-bold text-terracotta underline">
+              清空
             </button>
           </div>
+          <div id="tray-items" class="space-y-1.5 min-h-[54px]">
+            <p class="text-xs text-espressoMid/70 text-center py-3">点选下方卡通商品，点击时只单独读出该西语单词</p>
+          </div>
+          <button id="btn-submit-serve" type="button"
+            class="mt-3 w-full retro-btn-espresso font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+            🛎️ <span>上菜核对 · 去结账</span>
+          </button>
+        </div>
+
+        <!-- 吧台分类与卡通菜单 -->
+        <div class="retro-card rounded-2xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-espresso">点菜单加菜（点击即读单词）</span>
+            <span class="text-[10px] font-bold text-olive bg-oliveLight px-2 py-0.5 rounded-full">单读无价</span>
+          </div>
+          <div id="game-cat-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2 border-b border-espressoBorder/20"></div>
+          <div id="game-menu-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
       </div>
 
-      <!-- 结账收银迷你游戏阶段 (默认隐藏) -->
-      <div id="stage-cashier" class="hidden bar-card rounded-2xl p-4 sm:p-6 animate-pop bg-[#FFFDF9]">
-        <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-espresso/15">
-          <div>
-            <h2 class="text-lg font-extrabold text-espresso flex items-center gap-2">
-              💶 收银结账台 (La Caja)
-            </h2>
-            <p class="text-xs text-espressoLight mt-0.5">上菜正确！现在请核算总价并完成找零。</p>
-          </div>
-          <span class="bg-sageLight text-sage border border-sage/30 text-xs font-bold px-3 py-1 rounded-full">
-            ✅ 饮品与服务核对正确
+      <!-- 阶段 B：收银算账与找零 -->
+      <div id="phase-cashier" class="hidden retro-card rounded-2xl p-4 space-y-3 animate-pop">
+        <div class="flex items-center justify-between border-b-2 border-dashed border-espressoBorder/30 pb-2">
+          <h2 class="text-base font-extrabold text-espresso">💶 收银算账与找零</h2>
+          <span class="bg-oliveLight text-olive border border-olive/40 text-xs font-bold px-2.5 py-0.5 rounded-full">
+            ✅ 上菜正确
           </span>
         </div>
 
-        <!-- 订单明细 -->
-        <div class="mt-4 bg-cream/60 rounded-xl p-3.5 border border-espresso/10">
-          <p class="text-xs font-bold text-espressoLight mb-2">本次消费明细：</p>
-          <div id="cashier-items" class="space-y-1.5 text-sm font-semibold"></div>
-        </div>
+        <div id="bill-detail" class="bg-creamSoft rounded-xl p-3 border border-espressoBorder/30 space-y-1.5 text-sm font-semibold"></div>
 
-        <!-- 步骤 1：选择总价 -->
-        <div id="cashier-step-total" class="mt-5 space-y-3">
-          <p class="text-sm sm:text-base font-extrabold text-espresso">
-            第 1 步：请问一共多少钱？<span class="text-terracotta">(¿Cuánto es?)</span>
-          </p>
-          <div id="total-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <!-- JS 动态渲染 -->
-          </div>
-        </div>
-
-        <!-- 步骤 2：找零计算 -->
-        <div id="cashier-step-change" class="hidden mt-5 space-y-3 pt-4 border-t border-espresso/15 animate-pop">
-          <div class="bg-gold/20 border border-goldDark/40 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-bold text-espresso">
-              客人递给你：<span id="customer-paid-amount" class="text-lg font-extrabold text-terracottaDark">5.00 €</span>
-            </span>
-            <span class="text-xs font-semibold text-espressoLight">
-              应收：<span id="cashier-correct-total">0.00 €</span>
-            </span>
-          </div>
-          <p class="text-sm sm:text-base font-extrabold text-espresso">
-            第 2 步：应该找零多少？<span class="text-terracotta">(El cambio)</span>
-          </p>
-          <div id="change-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <!-- JS 动态渲染 -->
-          </div>
-        </div>
-
-        <!-- 完成反馈 -->
-        <div id="cashier-step-done" class="hidden mt-5 text-center space-y-3 py-4 animate-pop">
-          <div class="text-5xl">🎉</div>
-          <h3 class="text-xl font-extrabold text-sage">完美成交！¡Perfecto!</h3>
-          <p id="done-phrase" class="text-sm font-semibold text-espresso bg-cream px-4 py-2 rounded-xl inline-block"></p>
+        <div class="bg-amberLight border-2 border-espressoBorder rounded-xl p-3 flex items-center justify-between">
           <div>
-            <button id="btn-done-next" type="button"
-              class="mt-2 bg-espresso hover:bg-espressoLight text-parchment font-extrabold px-6 py-3 rounded-xl shadow-md transition">
-              👉 接待下一位客人
+            <div class="text-xs font-bold text-espressoMid">应收总价</div>
+            <div id="bill-total-display" class="text-xl font-extrabold text-espresso">0.00 €</div>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold text-espressoMid">客人付款</div>
+            <div id="bill-paid-display" class="text-xl font-extrabold text-terracotta">5.00 €</div>
+          </div>
+        </div>
+
+        <button id="btn-speak-total-change" type="button"
+          class="w-full retro-btn-olive font-extrabold py-2.5 px-3 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5">
+          🔊 <span>听总价/找零（不含euro）</span>
+        </button>
+
+        <div id="cashier-input-area" class="space-y-2.5">
+          <label class="block text-sm font-extrabold text-espresso">
+            请输入应找零钱（欧元）：
+          </label>
+          <div class="flex gap-2">
+            <input id="change-input" type="number" step="0.10" min="0" inputmode="decimal" placeholder="例如 1.80"
+              class="flex-1 px-3 py-3 rounded-xl border-2 border-espressoBorder bg-white text-lg font-extrabold text-espresso focus:outline-none focus:border-amberBtn" />
+            <button id="btn-check-change" type="button"
+              class="retro-btn-amber px-5 py-3 rounded-xl font-extrabold text-sm text-espresso shrink-0">
+              核对找零
+            </button>
+          </div>
+          <div id="change-quick-opts" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <div id="cashier-done-area" class="hidden text-center py-2 space-y-3 animate-pop">
+          <div class="text-4xl">🎉</div>
+          <div class="text-lg font-extrabold text-olive">找零正确！¡Perfecto!</div>
+          <p id="cashier-speech-preview" class="text-xs font-semibold bg-creamSoft border border-espressoBorder/30 rounded-xl px-3 py-2 text-espresso"></p>
+          <button id="btn-next-after-done" type="button"
+            class="retro-btn-amber text-espresso font-extrabold px-6 py-2.5 rounded-xl text-sm">
+            下一位客人 →
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== Tab 2: 价格速查 ==================== -->
+    <section id="tab-guide" class="hidden space-y-3">
+      <div class="retro-card rounded-2xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-espresso">📖 价格速查（共49项）</h2>
+          <span class="text-[11px] font-bold text-olive bg-oliveLight px-2 py-0.5 rounded-full">点卡片读词 / 右侧读价</span>
+        </div>
+        <input id="guide-search" type="text" placeholder="搜索西语、中文或谐音..."
+          class="w-full px-3 py-2.5 rounded-xl border-2 border-espressoBorder bg-white text-sm font-semibold focus:outline-none focus:border-amberBtn" />
+        <div id="guide-cat-bar" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <div id="guide-list" class="space-y-2"></div>
+    </section>
+
+    <!-- ==================== Tab 3: 战绩设置 ==================== -->
+    <section id="tab-stats" class="hidden space-y-3">
+      <div class="retro-card rounded-2xl p-4 space-y-4">
+        <h2 class="text-base font-extrabold text-espresso">📊 今日战绩（本地自动保存）</h2>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-creamSoft border-2 border-espressoBorder/40 rounded-xl p-3">
+            <div class="text-2xl mb-1">👥</div>
+            <div id="stat-served" class="text-xl font-extrabold text-espresso">0</div>
+            <div class="text-[11px] font-bold text-espressoMid">完成订单</div>
+          </div>
+          <div class="bg-creamSoft border-2 border-espressoBorder/40 rounded-xl p-3">
+            <div class="text-2xl mb-1">🎯</div>
+            <div id="stat-acc" class="text-xl font-extrabold text-olive">100%</div>
+            <div class="text-[11px] font-bold text-espressoMid">正确率</div>
+          </div>
+          <div class="bg-creamSoft border-2 border-espressoBorder/40 rounded-xl p-3">
+            <div class="text-2xl mb-1">🪙</div>
+            <div id="stat-rev" class="text-lg font-extrabold text-terracotta">0.00€</div>
+            <div class="text-[11px] font-bold text-espressoMid">营业额</div>
+          </div>
+        </div>
+        <button id="btn-reset-stats" type="button"
+          class="w-full bg-creamCard hover:bg-terracotta hover:text-white border-2 border-espressoBorder text-espresso font-bold py-2.5 rounded-xl text-xs transition">
+          重置今日战绩
+        </button>
+      </div>
+
+      <div class="retro-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-espresso">🔊 语音与价格简读设置</h2>
+        <div class="text-xs text-espressoMid bg-creamSoft border border-espressoBorder/25 rounded-xl p-2.5 space-y-1">
+          <div>• <strong>客人需求</strong>：只读自然整句，绝不带价格。</div>
+          <div>• <strong>点单/速查</strong>：点击商品只单独读该西语词，立即打断旧语音。</div>
+          <div>• <strong>读价格/找零</strong>：仅在点击对应按钮时触发，绝不念 <code>euro</code>。</div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold text-espresso block">价格读法风格（不含 euro）：</label>
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" data-style="bar"
+              class="voice-style-btn text-left p-3 rounded-xl border-2 border-espressoBorder bg-amberLight font-bold text-xs flex items-center justify-between">
+              <span>吧台直读风格 (bar) · 默认</span>
+              <span class="text-espressoMid">2.50 → "dos cincuenta"</span>
+            </button>
+            <button type="button" data-style="con"
+              class="voice-style-btn text-left p-3 rounded-xl border-2 border-espressoBorder bg-creamCard font-bold text-xs flex items-center justify-between">
+              <span>连词风格 (con)</span>
+              <span class="text-espressoMid">2.50 → "dos con cincuenta"</span>
             </button>
           </div>
         </div>
+
+        <button id="btn-settings-test" type="button"
+          class="w-full retro-btn-amber text-espresso font-extrabold py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+          🔊 <span>测语音（解锁 iOS / Android 音频）</span>
+        </button>
       </div>
 
-    </section>
-
-    <!-- ===================== 视图 2：价格速查手册 ===================== -->
-    <section id="view-guide" class="hidden space-y-4">
-      <div class="bar-card rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-espresso">📖 酒吧价格与发音速查手册</h2>
-            <p class="text-xs sm:text-sm text-espressoLight mt-0.5">收录全部咖啡、啤酒、软饮、烈酒、糕点与免费服务，点击喇叭可听发音。</p>
-          </div>
-          <input id="guide-search" type="text" placeholder="搜索西语或中文..."
-            class="w-full sm:w-64 px-3.5 py-2 rounded-xl border-2 border-espresso/20 bg-parchment text-sm font-medium focus:outline-none focus:border-terracotta transition" />
-        </div>
-      </div>
-
-      <div id="guide-container" class="space-y-4">
-        <!-- JS 动态渲染 -->
-      </div>
-    </section>
-
-    <!-- ===================== 视图 3：今日战绩 ===================== -->
-    <section id="view-summary" class="hidden space-y-4">
-      <div class="bar-card rounded-2xl p-5 sm:p-6">
-        <h2 class="text-xl font-extrabold text-espresso mb-1">📊 今日值班战绩</h2>
-        <p class="text-xs sm:text-sm text-espressoLight mb-5">记录你在西班牙酒吧模拟经营中的表现。</p>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-cream rounded-2xl p-4 text-center border border-espresso/10">
-            <div class="text-2xl mb-1">👥</div>
-            <div id="sum-served" class="text-2xl font-extrabold text-espresso">0</div>
-            <div class="text-xs text-espressoLight font-semibold mt-0.5">接待客人</div>
-          </div>
-          <div class="bg-cream rounded-2xl p-4 text-center border border-gold/40">
-            <div class="text-2xl mb-1">💰</div>
-            <div id="sum-earned" class="text-2xl font-extrabold text-terracottaDark">0.00 €</div>
-            <div class="text-xs text-espressoLight font-semibold mt-0.5">累计营业额</div>
-          </div>
-          <div class="bg-cream rounded-2xl p-4 text-center border border-espresso/10">
-            <div class="text-2xl mb-1">🎯</div>
-            <div id="sum-accuracy" class="text-2xl font-extrabold text-sage">100%</div>
-            <div class="text-xs text-espressoLight font-semibold mt-0.5">准确率</div>
-          </div>
-          <div class="bg-cream rounded-2xl p-4 text-center border border-espresso/10">
-            <div class="text-2xl mb-1">🔥</div>
-            <div id="sum-best-streak" class="text-2xl font-extrabold text-terracotta">0</div>
-            <div class="text-xs text-espressoLight font-semibold mt-0.5">最高连胜</div>
-          </div>
-        </div>
-
-        <div class="mt-6 pt-5 border-t border-espresso/15">
-          <h3 class="text-base font-extrabold text-espresso mb-3">🗣️ 吧台必备高频实用短语</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-            <div class="bg-parchment border border-espresso/10 rounded-xl p-3">
-              <div class="font-bold text-espresso">¿Me cambias monedas?</div>
-              <div class="text-xs text-espressoLight mt-0.5">坎比亚尔 莫内达斯 · 帮我换点零钱</div>
-            </div>
-            <div class="bg-parchment border border-espresso/10 rounded-xl p-3">
-              <div class="font-bold text-espresso">¿En efectivo o con tarjeta?</div>
-              <div class="text-xs text-espressoLight mt-0.5">恩 埃菲克蒂沃 噢 昆 塔尔黑塔 · 现金还是刷卡？</div>
-            </div>
-            <div class="bg-parchment border border-espresso/10 rounded-xl p-3">
-              <div class="font-bold text-espresso">¿En taza o en vaso?</div>
-              <div class="text-xs text-espressoLight mt-0.5">恩 达萨 噢 恩 巴索 · 咖啡要瓷杯还是玻璃杯？</div>
-            </div>
-            <div class="bg-parchment border border-espresso/10 rounded-xl p-3">
-              <div class="font-bold text-espresso">Aquí tiene su cambio.</div>
-              <div class="text-xs text-espressoLight mt-0.5">阿基 提耶内 苏 坎比奥 · 这是您的找零。</div>
-            </div>
-            <div class="bg-parchment border border-espresso/10 rounded-xl p-3">
-              <div class="font-bold text-espresso">Ya está activada la máquina.</div>
-              <div class="text-xs text-espressoLight mt-0.5">呀 埃斯塔 阿克提瓦达 · 烟机已经帮您解锁了。</div>
-            </div>
-            <div class="bg-parchment border border-espresso/10 rounded-xl p-3">
-              <div class="font-bold text-espresso">¿Para tomar aquí o para llevar?</div>
-              <div class="text-xs text-espressoLight mt-0.5">帕拉 托马尔 阿基 噢 帕拉 耶瓦尔 · 堂食还是打包？</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="mt-6 text-right">
-          <button id="btn-reset-stats" type="button"
-            class="text-xs font-bold text-espressoLight hover:text-terracotta underline transition">
-            重置今日战绩
-          </button>
-        </div>
+      <div class="text-center text-[11px] text-espressoMid/80 px-2">
+        💡 微信内置浏览器若静音，请点右上角 <strong>···</strong> 改用 <strong>Safari / Chrome</strong> 打开，并确认手机媒体音量已开启。
       </div>
     </section>
 
   </main>
 
-  <footer class="text-center py-4 text-xs text-espressoLight/70">
-    Mi Bar Español · 专为西班牙酒吧华人从业者打造 · 寓教于乐
-  </footer>
+  <!-- 底部导航栏 -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-espresso border-t-2 border-amberBtn shadow-lg">
+    <div class="max-w-lg mx-auto grid grid-cols-3">
+      <button type="button" data-tab="game"
+        class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-amberLight bg-espressoMid/60 font-extrabold text-[11px]">
+        <span class="text-lg">🎮</span>
+        <span>模拟营业</span>
+      </button>
+      <button type="button" data-tab="guide"
+        class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-creamBg/70 font-bold text-[11px]">
+        <span class="text-lg">📖</span>
+        <span>价格速查</span>
+      </button>
+      <button type="button" data-tab="stats"
+        class="nav-btn py-2.5 flex flex-col items-center justify-center gap-0.5 text-creamBg/70 font-bold text-[11px]">
+        <span class="text-lg">📊</span>
+        <span>战绩设置</span>
+      </button>
+    </div>
+  </nav>
 
   <script>
     // =========================================================================
-    // 1. 完整菜单数据库（严格对应西班牙酒吧指南中的全部品类与价格）
+    // 1. 卡通 SVG 图标生成器（为 6 大类产品绘制直观易懂的卡通模拟图）
+    // =========================================================================
+    function getCartoonSvg(type, opts = {}) {
+      const c1 = opts.c1 || '#D9822B';
+      const c2 = opts.c2 || '#6D4C41';
+      const label = opts.label || '';
+      const cls = opts.sm ? 'svg-icon-sm' : 'svg-icon';
+
+      switch (type) {
+        case 'cake_slice':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="24" width="48" height="28" rx="6" fill="#F2C17D" stroke="#3E2723" stroke-width="3"/>
+            <path d="M8 30C8 24 14 18 32 18C50 18 56 24 56 30" fill="#E3A354" stroke="#3E2723" stroke-width="3"/>
+            <circle cx="24" cy="38" r="2.5" fill="#C97F36"/>
+            <circle cx="38" cy="42" r="2" fill="#C97F36"/>
+            <circle cx="44" cy="34" r="2.5" fill="#C97F36"/>
+          </svg>`;
+        case 'cake_bicolor':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="22" width="48" height="30" rx="6" fill="#F5CFA0" stroke="#3E2723" stroke-width="3"/>
+            <rect x="8" y="22" width="24" height="30" rx="5" fill="#5D3A29" stroke="#3E2723" stroke-width="3"/>
+            <path d="M10 22H54" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="42" cy="36" r="3" fill="#5D3A29"/>
+            <circle cx="20" cy="38" r="3" fill="#F5CFA0"/>
+          </svg>`;
+        case 'valenciana':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="28" width="44" height="20" rx="10" fill="#F6D08B" stroke="#3E2723" stroke-width="3"/>
+            <path d="M16 32C22 25 42 25 48 32" stroke="#D9822B" stroke-width="3" stroke-linecap="round"/>
+            <path d="M14 44H50" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+          </svg>`;
+        case 'swiss_roll':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="34" rx="22" ry="18" fill="#5D3A29" stroke="#3E2723" stroke-width="3"/>
+            <ellipse cx="32" cy="34" rx="15" ry="12" fill="#F3D2A2" stroke="#3E2723" stroke-width="2.5"/>
+            <path d="M32 34C32 31 36 30 37 33C38 37 32 40 27 37C22 34 24 27 30 26" stroke="#5D3A29" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+        case 'choco_bar':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="10" y="20" width="44" height="24" rx="4" fill="#C84B31" stroke="#3E2723" stroke-width="3"/>
+            <rect x="16" y="24" width="32" height="16" rx="2" fill="#5D3A29" stroke="#3E2723" stroke-width="2.5"/>
+            <path d="M26 24V40M38 24V40M16 32H48" stroke="#3E2723" stroke-width="2"/>
+          </svg>`;
+        case 'magdalena':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M18 36H46L42 54H22L18 36Z" fill="#FFFDF8" stroke="#3E2723" stroke-width="3"/>
+            <path d="M26 36L27 54M38 36L37 54" stroke="#B09C8B" stroke-width="2"/>
+            <path d="M16 36C16 24 24 14 32 14C40 14 48 24 48 36Z" fill="#F5BE6B" stroke="#3E2723" stroke-width="3"/>
+            <circle cx="32" cy="24" r="2.5" fill="#C97F36"/>
+          </svg>`;
+        case 'spirit_bottle':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="14" y="10" width="18" height="44" rx="5" fill="${c1}" stroke="#3E2723" stroke-width="3"/>
+            <rect x="18" y="4" width="10" height="8" rx="2" fill="#C84B31" stroke="#3E2723" stroke-width="2.5"/>
+            <rect x="16" y="25" width="14" height="14" rx="2" fill="#FFFDF8" stroke="#3E2723" stroke-width="1.5"/>
+            <path d="M38 34H54L51 54H41L38 34Z" fill="#E3F2FD" stroke="#3E2723" stroke-width="2.8"/>
+            <path d="M39.5 42H52.5L51 53H41L39.5 42Z" fill="${c2}" opacity="0.85"/>
+          </svg>`;
+        case 'chupito':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M12 28H26L24 50H14L12 28Z" fill="#A5D6A7" stroke="#3E2723" stroke-width="2.8"/>
+            <path d="M25 22H39L37 50H27L25 22Z" fill="#F5D7A1" stroke="#3E2723" stroke-width="2.8"/>
+            <path d="M38 28H52L50 50H40L38 28Z" fill="#D9822B" stroke="#3E2723" stroke-width="2.8"/>
+          </svg>`;
+        case 'coffee_cup':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <ellipse cx="30" cy="50" rx="20" ry="5" fill="#E6D5C3" stroke="#3E2723" stroke-width="2.8"/>
+            <path d="M16 26H44V38C44 45 38 49 30 49C22 49 16 45 16 38V26Z" fill="#FFFDF8" stroke="#3E2723" stroke-width="3"/>
+            <path d="M44 30H49C52 30 53 33 53 36C53 39 51 41 48 41H43" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="30" cy="27" rx="13" ry="4" fill="${c1}" stroke="#3E2723" stroke-width="2"/>
+            <path d="M24 18C24 14 27 14 27 10M34 18C34 14 37 14 37 10" stroke="#8D6E63" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'coffee_ice':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M10 32H28V44C28 48 24 51 19 51C14 51 10 48 10 44V32Z" fill="#FFFDF8" stroke="#3E2723" stroke-width="2.6"/>
+            <rect x="34" y="16" width="20" height="36" rx="4" fill="#E3F2FD" stroke="#3E2723" stroke-width="2.8"/>
+            <rect x="38" y="24" width="12" height="24" rx="2" fill="#5D4037" opacity="0.8"/>
+            <rect x="39" y="20" width="7" height="7" rx="1.5" fill="#FFFFFF" stroke="#3E2723" stroke-width="1.8"/>
+          </svg>`;
+        case 'carajillo':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M18 18H46L42 52H22L18 18Z" fill="#FFFDF8" stroke="#3E2723" stroke-width="3"/>
+            <path d="M20 26H44L41.5 50H22.5L20 26Z" fill="#4E2A1A"/>
+            <path d="M36 16C42 12 48 14 48 20" stroke="#F5C443" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="28" cy="34" r="2" fill="#D9822B"/>
+          </svg>`;
+        case 'beer_bottle':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M27 8H37V20L44 30V54C44 56 42 58 40 58H24C22 58 20 56 20 54V30L27 20V8Z" fill="#8D4E1F" stroke="#3E2723" stroke-width="3"/>
+            <rect x="24" y="34" width="16" height="14" rx="2" fill="#FDEBD0" stroke="#3E2723" stroke-width="2"/>
+            <rect x="26" y="6" width="12" height="4" rx="1.5" fill="#D9822B" stroke="#3E2723" stroke-width="2"/>
+          </svg>`;
+        case 'beer_can':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="18" y="12" width="28" height="42" rx="5" fill="#ECEFF1" stroke="#3E2723" stroke-width="3"/>
+            <rect x="18" y="24" width="28" height="16" fill="#F5C443" stroke="#3E2723" stroke-width="2.5"/>
+            <ellipse cx="32" cy="12" rx="14" ry="3.5" fill="#CFD8DC" stroke="#3E2723" stroke-width="2.5"/>
+          </svg>`;
+        case 'beer_glass':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M18 18H46L42 54H22L18 18Z" fill="#FFFDF8" stroke="#3E2723" stroke-width="3"/>
+            <path d="M20 26H44L41 52H23L20 26Z" fill="#F5B041"/>
+            <path d="M16 18C16 12 22 10 26 12C29 9 35 9 38 12C42 10 48 12 48 18Z" fill="#FFFFFF" stroke="#3E2723" stroke-width="2.5"/>
+          </svg>`;
+        case 'beer_jarra':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M44 24H50C54 24 56 28 56 35C56 42 54 46 50 46H44" stroke="#3E2723" stroke-width="4" stroke-linecap="round"/>
+            <rect x="14" y="18" width="30" height="36" rx="4" fill="#F5B041" stroke="#3E2723" stroke-width="3"/>
+            <path d="M12 18C12 12 18 10 22 12C26 8 34 8 38 12C42 10 46 12 46 18Z" fill="#FFFFFF" stroke="#3E2723" stroke-width="2.8"/>
+            <path d="M22 26V46M30 26V46M38 26V46" stroke="#D9822B" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'water_bottle':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="20" y="16" width="24" height="38" rx="6" fill="#BBDEFB" stroke="#3E2723" stroke-width="3"/>
+            <rect x="26" y="8" width="12" height="8" rx="2" fill="#1976D2" stroke="#3E2723" stroke-width="2.5"/>
+            <rect x="20" y="28" width="24" height="12" fill="#FFFFFF" stroke="#3E2723" stroke-width="2"/>
+          </svg>`;
+        case 'soda_can':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="18" y="12" width="28" height="42" rx="5" fill="${c1}" stroke="#3E2723" stroke-width="3"/>
+            <rect x="18" y="24" width="28" height="14" fill="#FFFFFF" opacity="0.9" stroke="#3E2723" stroke-width="2"/>
+            <text x="32" y="34" text-anchor="middle" font-size="8" font-weight="800" fill="#3E2723">${label}</text>
+          </svg>`;
+        case 'juice':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="20" y="20" width="24" height="34" rx="4" fill="${c1}" stroke="#3E2723" stroke-width="3"/>
+            <path d="M36 20L42 8" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="36" r="6" fill="#FFFDF8" opacity="0.5"/>
+          </svg>`;
+        case 'olives':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M10 34H54C52 48 44 54 32 54C20 54 12 48 10 34Z" fill="#EFEBE9" stroke="#3E2723" stroke-width="3"/>
+            <ellipse cx="24" cy="30" rx="7" ry="5" fill="#7CB342" stroke="#3E2723" stroke-width="2.5"/>
+            <ellipse cx="38" cy="28" rx="7" ry="5" fill="#689F38" stroke="#3E2723" stroke-width="2.5"/>
+            <ellipse cx="32" cy="34" rx="7" ry="5" fill="#8BC34A" stroke="#3E2723" stroke-width="2.5"/>
+            <circle cx="24" cy="30" r="1.8" fill="#C84B31"/>
+          </svg>`;
+        case 'peanuts':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <path d="M10 34H54C52 48 44 54 32 54C20 54 12 48 10 34Z" fill="#D7B28E" stroke="#3E2723" stroke-width="3"/>
+            <ellipse cx="23" cy="30" rx="6" ry="4" fill="#D99B52" stroke="#3E2723" stroke-width="2.2"/>
+            <ellipse cx="34" cy="28" rx="6" ry="4" fill="#C88A3E" stroke="#3E2723" stroke-width="2.2"/>
+            <ellipse cx="42" cy="32" rx="6" ry="4" fill="#D99B52" stroke="#3E2723" stroke-width="2.2"/>
+          </svg>`;
+        case 'napkins':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="14" y="20" width="36" height="32" rx="4" fill="#CFD8DC" stroke="#3E2723" stroke-width="3"/>
+            <rect x="20" y="14" width="24" height="26" rx="2" fill="#FFFFFF" stroke="#3E2723" stroke-width="2.5"/>
+            <path d="M25 22H39M25 28H39" stroke="#B0BEC5" stroke-width="2"/>
+          </svg>`;
+        case 'tabaco':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="18" y="16" width="28" height="38" rx="3" fill="#FFFFFF" stroke="#3E2723" stroke-width="3"/>
+            <rect x="18" y="34" width="28" height="20" fill="#C84B31" stroke="#3E2723" stroke-width="2.5"/>
+            <line x1="25" y1="10" x2="25" y2="18" stroke="#D9822B" stroke-width="4" stroke-linecap="round"/>
+            <line x1="33" y1="8" x2="33" y2="18" stroke="#D9822B" stroke-width="4" stroke-linecap="round"/>
+          </svg>`;
+        case 'lighter':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="22" y="24" width="20" height="30" rx="4" fill="#E65100" stroke="#3E2723" stroke-width="3"/>
+            <rect x="24" y="16" width="16" height="8" rx="2" fill="#B0BEC5" stroke="#3E2723" stroke-width="2.5"/>
+            <path d="M32 6C36 10 36 14 32 16C28 14 28 10 32 6Z" fill="#FFD54F" stroke="#3E2723" stroke-width="2"/>
+          </svg>`;
+        case 'vending':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="14" y="10" width="36" height="46" rx="4" fill="#78909C" stroke="#3E2723" stroke-width="3"/>
+            <rect x="20" y="16" width="24" height="24" rx="2" fill="#ECEFF1" stroke="#3E2723" stroke-width="2"/>
+            <rect x="22" y="20" width="6" height="7" fill="#C84B31"/>
+            <rect x="30" y="20" width="6" height="7" fill="#1976D2"/>
+            <rect x="22" y="30" width="6" height="7" fill="#F5B041"/>
+            <rect x="30" y="30" width="6" height="7" fill="#556B2F"/>
+            <rect x="20" y="45" width="24" height="6" rx="1.5" fill="#3E2723"/>
+          </svg>`;
+        case 'remote':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="22" y="14" width="20" height="40" rx="6" fill="#455A64" stroke="#3E2723" stroke-width="3"/>
+            <circle cx="32" cy="26" r="5" fill="#4CAF50" stroke="#3E2723" stroke-width="2"/>
+            <path d="M24 8C29 4 35 4 40 8" stroke="#1976D2" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+        case 'toothpick':
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <rect x="18" y="24" width="28" height="30" rx="4" fill="#E3F2FD" stroke="#3E2723" stroke-width="3"/>
+            <line x1="26" y1="12" x2="26" y2="28" stroke="#D9A066" stroke-width="3" stroke-linecap="round"/>
+            <line x1="32" y1="10" x2="32" y2="28" stroke="#C88A4B" stroke-width="3" stroke-linecap="round"/>
+            <line x1="38" y1="13" x2="38" y2="28" stroke="#D9A066" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+        default:
+          return `<svg class="${cls}" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="22" fill="#FDEBD0" stroke="#3E2723" stroke-width="3"/>
+          </svg>`;
+      }
+    }
+
+    // =========================================================================
+    // 2. 全部 6 大类精确产品数据库（含价格、西语名、中文名、谐音、卡通SVG配置）
     // =========================================================================
     const CATEGORIES = [
+      { id: 'bolleria', label: '糕点零食', es: 'Bollería', icon: '🥐' },
+      { id: 'copas', label: '烈酒一口杯', es: 'Copas y Chupitos', icon: '🥃' },
       { id: 'cafe', label: '咖啡', es: 'Cafés', icon: '☕' },
       { id: 'cerveza', label: '啤酒', es: 'Cervezas', icon: '🍺' },
-      { id: 'refresco', label: '水与软饮', es: 'Agua y Refrescos', icon: '🥤' },
-      { id: 'copa', label: '烈酒/一口杯', es: 'Copas y Chupitos', icon: '🥃' },
-      { id: 'bolleria', label: '糕点', es: 'Bollería', icon: '🥐' },
-      { id: 'varios', label: '零碎服务', es: 'Varios', icon: '🛎️' },
+      { id: 'refrescos', label: '水与软饮', es: 'Agua y Refrescos', icon: '🥤' },
+      { id: 'varios', label: '零碎与烟草', es: 'Varios y Tabaco', icon: '🛎️' },
     ];
 
     const MENU_ITEMS = [
-      // 咖啡 Cafés
-      { id: 'cafe_solo', cat: 'cafe', nameEs: 'Café solo', nameZh: '纯浓缩咖啡', phonetic: '卡费 索洛', price: 1.30, pricePhonetic: 'Uno treinta (温 德雷因塔)', icon: '☕' },
-      { id: 'solo_largo', cat: 'cafe', nameEs: 'Solo largo', nameZh: '加量浓缩咖啡', phonetic: '索洛 拉尔戈', price: 1.30, pricePhonetic: 'Uno treinta (温 德雷因塔)', icon: '☕' },
-      { id: 'cortado', cat: 'cafe', nameEs: 'Café cortado', nameZh: '浓缩加奶咖啡', phonetic: '卡费 科尔塔多', price: 1.30, pricePhonetic: 'Uno treinta (温 德雷因塔)', icon: '🥛' },
-      { id: 'con_leche', cat: 'cafe', nameEs: 'Café con leche', nameZh: '牛奶咖啡', phonetic: '卡费 昆 莱切', price: 1.40, pricePhonetic: 'Uno cuarenta (温 瓜伦塔)', icon: '☕' },
-      { id: 'americano', cat: 'cafe', nameEs: 'Café americano', nameZh: '美式咖啡', phonetic: '卡费 阿梅里卡诺', price: 1.40, pricePhonetic: 'Uno cuarenta (温 瓜伦塔)', icon: '☕' },
-      { id: 'con_hielo', cat: 'cafe', nameEs: 'Café con hielo', nameZh: '冰咖啡', phonetic: '卡费 昆 耶洛', price: 1.50, pricePhonetic: 'Uno cincuenta (温 辛瓜恩塔)', icon: '🧊' },
-      { id: 'carajillo', cat: 'cafe', nameEs: 'Carajillo', nameZh: '烈酒咖啡', phonetic: '卡拉希略', price: 2.00, pricePhonetic: 'Dos euros (多斯 欧罗斯)', icon: '🔥' },
+      // 1. 糕点与零食 (Bollería)
+      { id: 'bizcocho', cat: 'bolleria', nameEs: 'Bizcocho (rebanada)', speakEs: 'bizcocho', article: 'un', nameZh: '传统蛋糕切片', phonetic: '比斯科乔', price: 0.80, svg: 'cake_slice' },
+      { id: 'bizcocho_bicolor', cat: 'bolleria', nameEs: 'Bizcocho bicolor', speakEs: 'bizcocho bicolor', article: 'un', nameZh: '双色巧克力蛋糕切片', phonetic: '比斯科乔 比科洛尔', price: 1.20, svg: 'cake_bicolor' },
+      { id: 'valencianas', cat: 'bolleria', nameEs: 'Valencianas', speakEs: 'valencianas', article: 'unas', nameZh: '长条松软小蛋糕', phonetic: '巴伦西亚纳斯', price: 0.50, svg: 'valenciana' },
+      { id: 'brazo_chocolate', cat: 'bolleria', nameEs: 'Brazo de chocolate', speakEs: 'brazo de chocolate', article: 'un', nameZh: '巧克力瑞士卷', phonetic: '布拉索 德 乔科拉特', price: 1.20, svg: 'swiss_roll' },
+      { id: 'barrita_nestle', cat: 'bolleria', nameEs: 'Barrita Nestlé Extrafino', speakEs: 'barrita Nestlé extrafino', article: 'una', nameZh: '雀巢巧克力饼干棒', phonetic: '巴里塔 内斯提', price: 1.20, svg: 'choco_bar' },
+      { id: 'magdalena', cat: 'bolleria', nameEs: 'Magdalena', speakEs: 'magdalena', article: 'una', nameZh: '玛德琳小蛋糕', phonetic: '马格达莱纳', price: 0.50, svg: 'magdalena' },
 
-      // 啤酒 Cervezas
-      { id: 'botellin', cat: 'cerveza', nameEs: 'Botellín', nameZh: '小瓶啤酒', phonetic: '博特印', price: 1.40, pricePhonetic: 'Uno cuarenta (温 瓜伦塔)', icon: '🍾' },
-      { id: 'lata_cerveza', cat: 'cerveza', nameEs: 'Lata de cerveza', nameZh: '听装啤酒', phonetic: '拉塔 德 塞尔维萨', price: 1.40, pricePhonetic: 'Uno cuarenta (温 瓜伦塔)', icon: '🥫' },
-      { id: 'cana', cat: 'cerveza', nameEs: 'Caña', nameZh: '小杯生啤', phonetic: '卡尼亚', price: 1.40, pricePhonetic: 'Uno cuarenta (温 瓜伦塔)', icon: '🍺' },
-      { id: 'tubo', cat: 'cerveza', nameEs: 'Tubo', nameZh: '直筒高杯生啤', phonetic: '杜博', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🥛' },
-      { id: 'copa_cerveza', cat: 'cerveza', nameEs: 'Copa de cerveza', nameZh: '高脚杯生啤', phonetic: '科帕 德 塞尔维萨', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🍷' },
-      { id: 'jarra', cat: 'cerveza', nameEs: 'Jarra', nameZh: '大扎啤酒', phonetic: '哈拉', price: 2.80, pricePhonetic: 'Dos ochenta (多斯 奥琴塔)', icon: '🍻' },
+      // 2. 烈酒与一口杯 (Copas y Chupitos)
+      { id: 'copa_jb', cat: 'copas', nameEs: 'Copa de J&B', speakEs: 'copa de Jota y Be', article: 'una', nameZh: 'J&B威士忌', phonetic: '科帕 德 霍塔贝', price: 3.00, svg: 'spirit_bottle', svgOpts: { c1: '#43A047', c2: '#F5C443' } },
+      { id: 'copa_white', cat: 'copas', nameEs: 'Copa de White Label', speakEs: 'copa de White Label', article: 'una', nameZh: '白牌威士忌', phonetic: '科帕 德 怀特 莱贝尔', price: 3.00, svg: 'spirit_bottle', svgOpts: { c1: '#D9822B', c2: '#F5C443' } },
+      { id: 'copa_ballantines', cat: 'copas', nameEs: "Copa de Ballantine's", speakEs: "copa de Ballantine's", article: 'una', nameZh: '百龄坛威士忌', phonetic: '科帕 德 百龄坛', price: 3.00, svg: 'spirit_bottle', svgOpts: { c1: '#5D4037', c2: '#C87D32' } },
+      { id: 'copa_soberano', cat: 'copas', nameEs: 'Copa de Soberano', speakEs: 'copa de Soberano', article: 'una', nameZh: '索贝拉诺白兰地', phonetic: '科帕 德 索贝拉诺', price: 2.50, svg: 'spirit_bottle', svgOpts: { c1: '#8D4E1F', c2: '#A0522D' } },
+      { id: 'copa_castellana', cat: 'copas', nameEs: 'Copa de Castellana', speakEs: 'copa de Castellana', article: 'una', nameZh: '茴香酒', phonetic: '科帕 德 卡斯蒂利亚纳', price: 2.50, svg: 'spirit_bottle', svgOpts: { c1: '#E3F2FD', c2: '#CFD8DC' } },
+      { id: 'copa_ron', cat: 'copas', nameEs: 'Copa de Ron', speakEs: 'copa de ron', article: 'una', nameZh: '朗姆酒', phonetic: '科帕 德 隆', price: 3.00, svg: 'spirit_bottle', svgOpts: { c1: '#6D2E1D', c2: '#A04020' } },
+      { id: 'copa_baileys', cat: 'copas', nameEs: 'Copa de Baileys', speakEs: 'copa de Baileys', article: 'una', nameZh: '百利甜酒', phonetic: '科帕 德 贝利斯', price: 3.00, svg: 'spirit_bottle', svgOpts: { c1: '#3E2723', c2: '#D7B28E' } },
+      { id: 'chupitos', cat: 'copas', nameEs: 'Todos los Chupitos', speakEs: 'un chupito', article: '', nameZh: '一口杯', phonetic: '丘皮托', price: 1.80, svg: 'chupito' },
 
-      // 水与软饮 Agua y Refrescos
-      { id: 'agua', cat: 'refresco', nameEs: 'Agua', nameZh: '矿泉水', phonetic: '阿瓜', price: 1.00, pricePhonetic: 'Un euro (温 欧罗)', icon: '💧' },
-      { id: 'cocacola', cat: 'refresco', nameEs: 'Coca-Cola', nameZh: '可乐', phonetic: '可卡可拉', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🥤' },
-      { id: 'fanta', cat: 'refresco', nameEs: 'Fanta', nameZh: '芬达', phonetic: '芬达', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🍊' },
-      { id: 'aquarius', cat: 'refresco', nameEs: 'Aquarius', nameZh: '运动饮料', phonetic: '阿瓜里乌斯', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '⚡' },
-      { id: 'nestea', cat: 'refresco', nameEs: 'Nestea / Fuze Tea', nameZh: '冰红茶', phonetic: '内斯提 / 富兹提', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🍋' },
-      { id: 'zumo', cat: 'refresco', nameEs: 'Zumo', nameZh: '果汁', phonetic: '苏摩', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🧃' },
-      { id: 'mosto', cat: 'refresco', nameEs: 'Mosto', nameZh: '葡萄汁', phonetic: '莫斯托', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🍇' },
-      { id: 'agua_gas', cat: 'refresco', nameEs: 'Agua con gas', nameZh: '气泡水', phonetic: '阿瓜 昆 加斯', price: 2.00, pricePhonetic: 'Dos euros (多斯 欧罗斯)', icon: '🫧' },
-      { id: 'bitter_kas', cat: 'refresco', nameEs: 'Bitter Kas', nameZh: '苦味汽水', phonetic: '比特尔 卡斯', price: 2.00, pricePhonetic: 'Dos euros (多斯 欧罗斯)', icon: '🍹' },
-      { id: 'batido', cat: 'refresco', nameEs: 'Batido de chocolate', nameZh: '巧克力奶昔', phonetic: '巴蒂多 德 乔科拉特', price: 2.00, pricePhonetic: 'Dos euros (多斯 欧罗斯)', icon: '🍫' },
-      { id: 'horchata', cat: 'refresco', nameEs: 'Horchata de chufa', nameZh: '油莎豆浆', phonetic: '奥尔查塔 德 丘法', price: 2.00, pricePhonetic: 'Dos euros (多斯 欧罗斯)', icon: '🥛' },
-      { id: 'red_bull', cat: 'refresco', nameEs: 'Red Bull', nameZh: '红牛能量饮料', phonetic: '雷德 布尔', price: 2.50, pricePhonetic: 'Dos cincuenta (多斯 辛瓜恩塔)', icon: '🐂' },
+      // 3. 咖啡 (Cafés)
+      { id: 'cafe_solo', cat: 'cafe', nameEs: 'Café solo', speakEs: 'café solo', article: 'un', nameZh: '纯浓缩咖啡', phonetic: '卡费 索洛', price: 1.30, svg: 'coffee_cup', svgOpts: { c1: '#3E2723' } },
+      { id: 'solo_largo', cat: 'cafe', nameEs: 'Solo largo', speakEs: 'solo largo', article: 'un', nameZh: '加量浓缩咖啡', phonetic: '索洛 拉尔戈', price: 1.30, svg: 'coffee_cup', svgOpts: { c1: '#4E342E' } },
+      { id: 'cafe_cortado', cat: 'cafe', nameEs: 'Café cortado', speakEs: 'café cortado', article: 'un', nameZh: '浓缩加奶咖啡', phonetic: '卡费 科尔塔多', price: 1.30, svg: 'coffee_cup', svgOpts: { c1: '#8D6E63' } },
+      { id: 'cafe_con_leche', cat: 'cafe', nameEs: 'Café con leche', speakEs: 'café con leche', article: 'un', nameZh: '牛奶咖啡', phonetic: '卡费 昆 莱切', price: 1.40, svg: 'coffee_cup', svgOpts: { c1: '#D7B28E' } },
+      { id: 'cafe_americano', cat: 'cafe', nameEs: 'Café americano', speakEs: 'café americano', article: 'un', nameZh: '美式咖啡', phonetic: '卡费 阿梅里卡诺', price: 1.40, svg: 'coffee_cup', svgOpts: { c1: '#5D4037' } },
+      { id: 'cafe_con_hielo', cat: 'cafe', nameEs: 'Café con hielo', speakEs: 'café con hielo', article: 'un', nameZh: '冰咖啡', phonetic: '卡费 昆 耶洛', price: 1.50, svg: 'coffee_ice' },
+      { id: 'carajillo', cat: 'cafe', nameEs: 'Carajillo', speakEs: 'carajillo', article: 'un', nameZh: '烈酒咖啡', phonetic: '卡拉希略', price: 2.00, svg: 'carajillo' },
 
-      // 烈酒与一口杯 Copas y Chupitos
-      { id: 'jb', cat: 'copa', nameEs: 'Copa de J&B', nameZh: 'J&B 威士忌', phonetic: '科帕 德 霍塔-贝', price: 3.00, pricePhonetic: 'Tres euros (特雷斯 欧罗斯)', icon: '🥃' },
-      { id: 'white_label', cat: 'copa', nameEs: 'Copa de White Label', nameZh: '白牌威士忌', phonetic: '科帕 德 怀特 莱贝尔', price: 3.00, pricePhonetic: 'Tres euros (特雷斯 欧罗斯)', icon: '🥃' },
-      { id: 'ballantines', cat: 'copa', nameEs: "Copa de Ballantine's", nameZh: '百龄坛威士忌', phonetic: '科帕 德 拜伦泰恩斯', price: 3.00, pricePhonetic: 'Tres euros (特雷斯 欧罗斯)', icon: '🥃' },
-      { id: 'soberano', cat: 'copa', nameEs: 'Copa de Soberano', nameZh: '索贝拉诺白兰地', phonetic: '科帕 德 索贝拉诺', price: 2.50, pricePhonetic: 'Dos cincuenta (多斯 辛瓜恩塔)', icon: ' Brandy'.trim() ? '🍷' : '🍷' },
-      { id: 'castellana', cat: 'copa', nameEs: 'Copa de Castellana', nameZh: '茴香酒', phonetic: '科帕 德 卡斯蒂利亚纳', price: 2.50, pricePhonetic: 'Dos cincuenta (多斯 辛瓜恩塔)', icon: '🍸' },
-      { id: 'ron', cat: 'copa', nameEs: 'Copa de Ron', nameZh: '朗姆酒', phonetic: '科帕 德 隆', price: 3.00, pricePhonetic: 'Tres euros (特雷斯 欧罗斯)', icon: '🍹' },
-      { id: 'baileys', cat: 'copa', nameEs: 'Copa de Baileys', nameZh: '百利甜酒', phonetic: '科帕 德 贝利斯', price: 3.00, pricePhonetic: 'Tres euros (特雷斯 欧罗斯)', icon: '🥛' },
-      { id: 'chupito', cat: 'copa', nameEs: 'Chupito', nameZh: '一口杯烈酒', phonetic: '丘皮托', price: 1.80, pricePhonetic: 'Uno ochenta (温 奥琴塔)', icon: '🥃' },
+      // 4. 啤酒 (Cervezas)
+      { id: 'botellin', cat: 'cerveza', nameEs: 'Botellín', speakEs: 'botellín', article: 'un', nameZh: '小瓶啤酒', phonetic: '博特印', price: 1.40, svg: 'beer_bottle' },
+      { id: 'lata_cerveza', cat: 'cerveza', nameEs: 'Lata de cerveza', speakEs: 'lata de cerveza', article: 'una', nameZh: '听装啤酒', phonetic: '拉塔 德 塞尔维萨', price: 1.40, svg: 'beer_can' },
+      { id: 'cana', cat: 'cerveza', nameEs: 'Caña', speakEs: 'caña', article: 'una', nameZh: '小杯生啤', phonetic: '卡尼亚', price: 1.40, svg: 'beer_glass' },
+      { id: 'tubo', cat: 'cerveza', nameEs: 'Tubo', speakEs: 'tubo', article: 'un', nameZh: '直筒高杯生啤', phonetic: '杜博', price: 1.80, svg: 'beer_glass' },
+      { id: 'copa_cerveza', cat: 'cerveza', nameEs: 'Copa de cerveza', speakEs: 'copa de cerveza', article: 'una', nameZh: '高脚杯生啤', phonetic: '科帕 德 塞尔维萨', price: 1.80, svg: 'beer_glass' },
+      { id: 'jarra', cat: 'cerveza', nameEs: 'Jarra', speakEs: 'jarra', article: 'una', nameZh: '大扎啤酒', phonetic: '哈拉', price: 2.80, svg: 'beer_jarra' },
 
-      // 糕点 Bollería
-      { id: 'bizcocho', cat: 'bolleria', nameEs: 'Bizcocho', nameZh: '传统蛋糕切片', phonetic: '比斯科乔', price: 0.80, pricePhonetic: 'Ochenta céntimos (奥琴塔 钱蒂莫斯)', icon: '🍰' },
-      { id: 'bizcocho_bicolor', cat: 'bolleria', nameEs: 'Bizcocho bicolor', nameZh: '双色巧克力蛋糕', phonetic: '比斯科乔 比科洛尔', price: 1.20, pricePhonetic: 'Uno veinte (温 贝因特)', icon: '🍰' },
-      { id: 'valenciana', cat: 'bolleria', nameEs: 'Valenciana', nameZh: '长条松软小蛋糕', phonetic: '巴伦西亚纳', price: 0.50, pricePhonetic: 'Cincuenta céntimos (辛瓜恩塔 钱蒂莫斯)', icon: '🥐' },
-      { id: 'brazo_choco', cat: 'bolleria', nameEs: 'Brazo de chocolate', nameZh: '巧克力瑞士卷', phonetic: '布拉索 德 乔科拉特', price: 1.20, pricePhonetic: 'Uno veinte (温 贝因特)', icon: '🍫' },
-      { id: 'barrita_nestle', cat: 'bolleria', nameEs: 'Barrita Nestlé', nameZh: '雀巢巧克力饼干棒', phonetic: '巴里塔 内斯提', price: 1.20, pricePhonetic: 'Uno veinte (温 贝因特)', icon: '🍫' },
-      { id: 'magdalena', cat: 'bolleria', nameEs: 'Magdalena', nameZh: '玛德琳小蛋糕', phonetic: '马格达莱纳', price: 0.50, pricePhonetic: 'Cincuenta céntimos (辛瓜恩塔 钱蒂莫斯)', icon: '🧁' },
+      // 5. 水与软饮 (Agua y Refrescos)
+      { id: 'agua', cat: 'refrescos', nameEs: 'Agua', speakEs: 'agua', article: 'un', nameZh: '矿泉水', phonetic: '阿瓜', price: 1.00, svg: 'water_bottle' },
+      { id: 'coca_cola', cat: 'refrescos', nameEs: 'Coca-Cola', speakEs: 'Coca-Cola', article: 'una', nameZh: '可乐', phonetic: '可卡 可拉', price: 1.80, svg: 'soda_can', svgOpts: { c1: '#D32F2F', label: 'COLA' } },
+      { id: 'fanta', cat: 'refrescos', nameEs: 'Fanta', speakEs: 'Fanta', article: 'una', nameZh: '芬达汽水', phonetic: '芬达', price: 1.80, svg: 'soda_can', svgOpts: { c1: '#F57C00', label: 'FANTA' } },
+      { id: 'aquarius', cat: 'refrescos', nameEs: 'Aquarius', speakEs: 'Aquarius', article: 'un', nameZh: '运动饮料', phonetic: '阿瓜里乌斯', price: 1.80, svg: 'soda_can', svgOpts: { c1: '#1976D2', label: 'AQUA' } },
+      { id: 'nestea', cat: 'refrescos', nameEs: 'Nestea / Fuze Tea', speakEs: 'Nestea', article: 'un', nameZh: '冰红茶', phonetic: '内斯提', price: 1.80, svg: 'soda_can', svgOpts: { c1: '#00897B', label: 'TEA' } },
+      { id: 'zumo', cat: 'refrescos', nameEs: 'Zumo', speakEs: 'zumo', article: 'un', nameZh: '果汁', phonetic: '苏摩', price: 1.80, svg: 'juice', svgOpts: { c1: '#FFA726' } },
+      { id: 'mosto', cat: 'refrescos', nameEs: 'Mosto', speakEs: 'mosto', article: 'un', nameZh: '葡萄汁', phonetic: '莫斯托', price: 1.80, svg: 'juice', svgOpts: { c1: '#7B1FA2' } },
+      { id: 'agua_con_gas', cat: 'refrescos', nameEs: 'Agua con gas', speakEs: 'agua con gas', article: 'un', nameZh: '气泡水', phonetic: '阿瓜 昆 加斯', price: 2.00, svg: 'water_bottle' },
+      { id: 'bitter_kas', cat: 'refrescos', nameEs: 'Bitter Kas', speakEs: 'Bitter Kas', article: 'un', nameZh: '苦味汽水', phonetic: '比特尔 卡斯', price: 2.00, svg: 'soda_can', svgOpts: { c1: '#C62828', label: 'KAS' } },
+      { id: 'batido_choco', cat: 'refrescos', nameEs: 'Batido de chocolate', speakEs: 'batido de chocolate', article: 'un', nameZh: '巧克力奶昔', phonetic: '巴蒂多 德 乔科拉特', price: 2.00, svg: 'juice', svgOpts: { c1: '#5D4037' } },
+      { id: 'horchata', cat: 'refrescos', nameEs: 'Horchata de chufa', speakEs: 'horchata de chufa', article: 'una', nameZh: '油莎豆乳', phonetic: '奥尔查塔 德 丘法', price: 2.00, svg: 'juice', svgOpts: { c1: '#F5E6CA' } },
+      { id: 'red_bull', cat: 'refrescos', nameEs: 'Red Bull', speakEs: 'Red Bull', article: 'un', nameZh: '红牛功能饮料', phonetic: '雷德 布尔', price: 2.50, svg: 'soda_can', svgOpts: { c1: '#1565C0', label: 'BULL' } },
 
-      // 零碎服务 Varios
-      { id: 'servilletas', cat: 'varios', nameEs: 'Servilletas', nameZh: '餐巾纸', phonetic: '塞尔维耶塔斯', price: 0.00, pricePhonetic: 'Gratis (免费)', icon: '🧻' },
-      { id: 'aceitunas', cat: 'varios', nameEs: 'Aceitunas', nameZh: '餐前橄榄(赠送)', phonetic: '阿塞图纳斯', price: 0.00, pricePhonetic: 'Gratis (免费)', icon: '🫒' },
-      { id: 'cacahuetes', cat: 'varios', nameEs: 'Cacahuetes', nameZh: '花生米(赠送)', phonetic: '卡卡瓦埃特斯', price: 0.00, pricePhonetic: 'Gratis (免费)', icon: '🥜' },
-      { id: 'activar_tabaco', cat: 'varios', nameEs: 'Activar máquina de tabaco', nameZh: '激活香烟机', phonetic: '阿克提瓦尔 马克纳', price: 0.00, pricePhonetic: 'Gratis (免费服务)', icon: '🚬' },
+      // 6. 零碎与烟草服务 (Varios y Tabaco - 0.00 €)
+      { id: 'aceitunas', cat: 'varios', nameEs: 'Aceitunas', speakEs: 'aceitunas', article: 'unas', nameZh: '橄榄/餐前橄榄', phonetic: '阿塞图纳斯', price: 0.00, svg: 'olives' },
+      { id: 'cacahuetes', cat: 'varios', nameEs: 'Cacahuetes', speakEs: 'cacahuetes', article: 'unos', nameZh: '花生米', phonetic: '卡卡瓦埃特斯', price: 0.00, svg: 'peanuts' },
+      { id: 'servilletas', cat: 'varios', nameEs: 'Servilletas', speakEs: 'servilletas', article: 'unas', nameZh: '纸巾', phonetic: '塞尔维耶塔斯', price: 0.00, svg: 'napkins' },
+      { id: 'papel_ocb', cat: 'varios', nameEs: 'Papel de fumar / OCB', speakEs: 'papel de fumar', article: '', nameZh: '卷烟纸', phonetic: '帕佩尔 德 夫马尔', price: 0.00, svg: 'napkins' },
+      { id: 'tabaco', cat: 'varios', nameEs: 'Tabaco / Cigarrillos', speakEs: 'tabaco', article: '', nameZh: '香烟', phonetic: '塔巴科', price: 0.00, svg: 'tabaco' },
+      { id: 'mechero', cat: 'varios', nameEs: 'Encendedor / Mechero', speakEs: 'mechero', article: 'un', nameZh: '打火机', phonetic: '梅切罗', price: 0.00, svg: 'lighter' },
+      { id: 'maquina_tabaco', cat: 'varios', nameEs: 'Máquina de tabaco', speakEs: 'máquina de tabaco', article: 'la', nameZh: '香烟自动售卖机', phonetic: '马克纳 德 塔巴科', price: 0.00, svg: 'vending' },
+      { id: 'activar_tabaco', cat: 'varios', nameEs: 'Activar máquina de tabaco', speakEs: 'activar máquina de tabaco', article: '', nameZh: '激活烟机', phonetic: '阿克提瓦尔 马克纳', price: 0.00, svg: 'remote' },
+      { id: 'palillos', cat: 'varios', nameEs: 'Palillos', speakEs: 'palillos', article: 'unos', nameZh: '牙签', phonetic: '帕利约斯', price: 0.00, svg: 'toothpick' },
+      { id: 'agua_grifo', cat: 'varios', nameEs: 'Agua de grifo / Vaso de agua', speakEs: 'vaso de agua', article: 'un', nameZh: '免费自来水', phonetic: '瓦索 德 阿瓜', price: 0.00, svg: 'water_bottle' },
     ];
 
     const CUSTOMERS = [
@@ -464,225 +645,280 @@
       { name: 'Elena', avatar: '👵🏽' },
     ];
 
-    // 预设自然西语订单池 + 随机生成
-    const PRESET_ORDERS = [
-      {
-        items: ['cortado', 'cana'],
-        es: '¡Hola! ¿Me pones un café cortado y una caña, por favor?',
-        zh: '你好！能给我来一杯浓缩加奶咖啡和一杯小杯生啤吗？',
-        phonetic: '奥拉！美 泼内斯 温 卡费 科尔塔多 伊 乌纳 卡尼亚，波尔 法沃尔？'
-      },
-      {
-        items: ['con_leche', 'bizcocho'],
-        es: 'Buenos días, un café con leche y un bizcocho.',
-        zh: '早上好，一杯牛奶咖啡和一块传统蛋糕切片。',
-        phonetic: '布埃诺斯 迪亚斯，温 卡费 昆 莱切 伊 温 比斯科乔。'
-      },
-      {
-        items: ['activar_tabaco'],
-        es: 'Perdona, ¿me activas la máquina de tabaco, por favor?',
-        zh: '不好意思，能帮我解锁/激活一下香烟机吗？',
-        phonetic: '佩尔多纳，美 阿克提瓦斯 拉 马克纳 德 塔巴科，波尔 法沃尔？'
-      },
-      {
-        items: ['tubo', 'aceitunas'],
-        es: 'Un tubo bien frío y unas aceitunas, por favor.',
-        zh: '一杯冰镇直筒生啤和一点橄榄，谢谢。',
-        phonetic: '温 杜博 比恩 弗里奥 伊 乌纳斯 阿塞图纳斯，波尔 法沃尔。'
-      },
-      {
-        items: ['cocacola', 'magdalena', 'servilletas'],
-        es: '¿Me das una Coca-Cola, una magdalena y unas servilletas?',
-        zh: '能给我一瓶可乐、一个玛德琳小蛋糕和几张纸巾吗？',
-        phonetic: '美 达斯 乌纳 可卡可拉，乌纳 马格达莱纳 伊 乌纳斯 塞尔维耶塔斯？'
-      },
-      {
-        items: ['chupito', 'jb'],
-        es: 'Ponme una copa de J&B y un chupito, por favor.',
-        zh: '给我来一大杯 J&B 威士忌和一杯一口杯烈酒。',
-        phonetic: '朋美 乌纳 科帕 德 霍塔-贝 伊 温 丘皮托，波尔 法沃尔。'
-      },
-      {
-        items: ['con_hielo', 'agua'],
-        es: 'Un café con hielo y una botella de agua, por favor.',
-        zh: '一杯冰咖啡和一瓶矿泉水，谢谢。',
-        phonetic: '温 卡费 昆 耶洛 伊 乌纳 博特亚 德 阿瓜，波尔 法沃尔。'
-      },
-      {
-        items: ['jarra', 'cacahuetes'],
-        es: '¡Oye! Una jarra de cerveza y unos cacahuetes.',
-        zh: '嗨！来一大扎啤酒和一点花生米。',
-        phonetic: '奥耶！乌纳 哈拉 德 塞尔维萨 伊 乌诺斯 卡卡瓦埃特斯。'
-      },
-    ];
-
     // =========================================================================
-    // 2. 游戏状态管理
+    // 3. 严格分离的 TTS 语音引擎 (EsFullVoice)
     // =========================================================================
-    let state = {
-      activeCat: 'cafe',
-      currentOrder: null,
-      currentCustomer: null,
-      tray: [], // 存放 item 对象
-      streak: 0,
-      bestStreak: 0,
-      served: 0,
-      earnings: 0,
-      attempts: 0,
-      correctAttempts: 0,
-      currentTotal: 0,
-      customerPaid: 0,
-      correctChange: 0,
-    };
+    const EsFullVoice = (() => {
+      let priceStyle = localStorage.getItem('mi_bar_price_style_v3') || 'bar';
 
-    const byId = (id) => document.getElementById(id);
-    const formatEuro = (val) => `${val.toFixed(2)} €`;
+      const UNITS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+      const TEENS = ['diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
+      const TENS = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
 
-    function getItemById(id) {
-      return MENU_ITEMS.find(i => i.id === id);
-    }
-
-    // 轻量级 Toast 提示（绝不使用 alert）
-    let toastTimer = null;
-    function showToast(msg, type = 'info') {
-      const box = byId('toast-box');
-      box.textContent = msg;
-      box.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base transition-all animate-pop max-w-[90vw] text-center ';
-      if (type === 'success') {
-        box.className += 'bg-sage text-white';
-      } else if (type === 'error') {
-        box.className += 'bg-terracottaDark text-white';
-      } else {
-        box.className += 'bg-espresso text-parchment';
-      }
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
-    }
-
-    // 西语语音朗读 (Web Speech API)
-    function speakSpanish(text) {
-      try {
-        if (!('speechSynthesis' in window)) {
-          showToast('当前浏览器不支持语音朗读', 'info');
-          return;
+      function numberToEs(n) {
+        if (n < 0) return 'cero';
+        if (n < 10) return UNITS[n];
+        if (n < 20) return TEENS[n - 10];
+        if (n < 30) return n === 20 ? 'veinte' : `veinti${UNITS[n - 20]}`;
+        if (n < 100) {
+          const t = Math.floor(n / 10);
+          const u = n % 10;
+          return u === 0 ? TENS[t] : `${TENS[t]} y ${UNITS[u]}`;
         }
+        return String(n);
+      }
+
+      // 价格简读：严格省略 'euro' 和 'euros'
+      function formatPriceEs(amount, style = priceStyle) {
+        const num = Number(amount);
+        if (Number.isNaN(num) || num <= 0) return 'gratis';
+
+        const whole = Math.floor(num);
+        const cents = Math.round((num - whole) * 100);
+        const wholeEs = numberToEs(whole);
+
+        if (cents === 0) return wholeEs; // 3.00 -> "tres"
+
+        if (style === 'con') {
+          return `${wholeEs} con ${numberToEs(cents)}`; // 2.50 -> "dos con cincuenta"
+        }
+        // 默认 bar 风格: 0.80 -> "cero ochenta", 1.80 -> "uno ochenta", 1.05 -> "uno cero cinco"
+        const centEs = cents < 10 ? `cero ${UNITS[cents]}` : numberToEs(cents);
+        return `${wholeEs} ${centEs}`;
+      }
+
+      function pickEsVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return voices.find(v => /^es-ES/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang)) || null;
+      }
+
+      function speakRaw(text, rate = 0.94) {
+        if (!text || !('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'es-ES';
-        utter.rate = 0.92;
+        utter.rate = rate;
+        const voice = pickEsVoice();
+        if (voice) utter.voice = voice;
         window.speechSynthesis.speak(utter);
-      } catch (e) {
-        showToast('语音播放失败', 'error');
       }
+
+      // 1) 客人需求（整句无价格）
+      function speakGuestRequest(sentence) {
+        speakRaw(sentence, 0.93);
+      }
+
+      // 2) 服务员/速查单词单读（仅品名，无价格，立即打断）
+      function speakSingleWord(word) {
+        if (!word) return;
+        speakRaw(word, 0.90);
+      }
+
+      // 3) 显式点击读价格（无 euro）
+      function speakPriceOnly(amount) {
+        speakRaw(formatPriceEs(amount), 0.92);
+      }
+
+      // 4) 结账总价与找零（无 euro）
+      function speakCheckoutPrice(total, change = null) {
+        if (total <= 0) {
+          speakRaw('Es gratis.', 0.92);
+          return;
+        }
+        let text = `En total, ${formatPriceEs(total)}.`;
+        if (typeof change === 'number' && change >= 0) {
+          text += ` El cambio es ${formatPriceEs(change)}.`;
+        }
+        speakRaw(text, 0.92);
+      }
+
+      function setPriceStyle(style) {
+        priceStyle = style === 'con' ? 'con' : 'bar';
+        localStorage.setItem('mi_bar_price_style_v3', priceStyle);
+      }
+
+      function getPriceStyle() {
+        return priceStyle;
+      }
+
+      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = () => pickEsVoice();
+      }
+
+      return {
+        speakGuestRequest,
+        speakSingleWord,
+        speakPriceOnly,
+        speakCheckoutPrice,
+        formatPriceEs,
+        setPriceStyle,
+        getPriceStyle,
+      };
+    })();
+
+    // =========================================================================
+    // 4. 状态管理与本地存储
+    // =========================================================================
+    const STATS_KEY = 'mi_bar_espanol_stats_v3';
+    let stats = { served: 0, attempts: 0, correct: 0, revenue: 0 };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATS_KEY));
+      if (saved && typeof saved.served === 'number') stats = saved;
+    } catch (_) {}
+
+    function saveStats() {
+      localStorage.setItem(STATS_KEY, JSON.stringify(stats));
     }
 
-    // 更新顶部与战绩统计
+    let state = {
+      gameCat: 'bolleria',
+      guideCat: 'all',
+      currentOrder: [],
+      guestSentence: '',
+      currentTotal: 0,
+      customerPaid: 0,
+      correctChange: 0,
+      changeVerified: false,
+      tray: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => `${Number(n).toFixed(2)} €`;
+
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const el = $('toast');
+      el.textContent = msg;
+      el.className = 'fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl border-2 border-espresso font-extrabold text-sm shadow-xl max-w-[90vw] text-center animate-pop ';
+      if (type === 'ok') el.className += 'bg-olive text-white';
+      else if (type === 'err') el.className += 'bg-terracotta text-white';
+      else el.className += 'bg-amberLight text-espresso';
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
     function updateStatsUI() {
-      const acc = state.attempts === 0 ? 100 : Math.round((state.correctAttempts / state.attempts) * 100);
-      byId('stat-streak').textContent = state.streak;
-      byId('stat-earnings').textContent = formatEuro(state.earnings);
-      byId('stat-accuracy').textContent = `${acc}%`;
-
-      byId('sum-served').textContent = state.served;
-      byId('sum-earned').textContent = formatEuro(state.earnings);
-      byId('sum-accuracy').textContent = `${acc}%`;
-      byId('sum-best-streak').textContent = state.bestStreak;
+      const acc = stats.attempts === 0 ? 100 : Math.round((stats.correct / stats.attempts) * 100);
+      $('top-served').textContent = stats.served;
+      $('top-acc').textContent = `${acc}%`;
+      $('top-revenue').textContent = fmt(stats.revenue);
+      $('stat-served').textContent = stats.served;
+      $('stat-acc').textContent = `${acc}%`;
+      $('stat-rev').textContent = fmt(stats.revenue);
     }
 
     // =========================================================================
-    // 3. 菜单与托盘渲染
+    // 5. 模拟营业：生成订单、点选上菜、算账找零
     // =========================================================================
-    function renderCategoryTabs() {
-      const container = byId('menu-categories');
-      container.innerHTML = CATEGORIES.map(cat => {
-        const active = cat.id === state.activeCat;
-        return `
-          <button type="button" data-cat="${cat.id}"
-            class="cat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 border-2 ${
-              active
-                ? 'bg-espresso text-parchment border-espresso shadow-sm'
-                : 'bg-parchment text-espresso border-espresso/15 hover:border-terracotta'
-            }">
-            <span>${cat.icon}</span>
-            <span>${cat.label}</span>
-          </button>
-        `;
+    function buildGuestSentence(items) {
+      const parts = items.map(i => (i.article ? `${i.article} ${i.speakEs}` : i.speakEs));
+      if (parts.length === 1) return `Hola, ponme ${parts[0]}, por favor.`;
+      if (parts.length === 2) return `Hola, ponme ${parts[0]} y ${parts[1]}, por favor.`;
+      return `Hola, ponme ${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}, por favor.`;
+    }
+
+    function generateOrder(autoSpeak = false) {
+      const cust = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+      const count = Math.floor(Math.random() * 2) + 1;
+      const shuffled = [...MENU_ITEMS].sort(() => 0.5 - Math.random());
+      const picked = shuffled.slice(0, count);
+
+      state.currentOrder = picked;
+      state.guestSentence = buildGuestSentence(picked);
+      state.currentTotal = Number(picked.reduce((s, i) => s + i.price, 0).toFixed(2));
+      state.tray = [];
+      state.changeVerified = false;
+
+      $('cust-avatar').textContent = cust.avatar;
+      $('cust-name').textContent = cust.name;
+      $('order-es-text').textContent = state.guestSentence;
+      $('order-zh-text').textContent = `中文：${picked.map(i => i.nameZh).join('、')}`;
+      $('order-ph-text').textContent = `谐音：奥拉，泼恩美 ${picked.map(i => i.phonetic).join('，')}，波尔 法沃尔。`;
+      $('order-hint-box').classList.add('hidden');
+
+      $('phase-serve').classList.remove('hidden');
+      $('phase-cashier').classList.add('hidden');
+      renderTray();
+
+      if (autoSpeak) EsFullVoice.speakGuestRequest(state.guestSentence);
+    }
+
+    function renderGameCatBar() {
+      $('game-cat-bar').innerHTML = CATEGORIES.map(c => {
+        const active = c.id === state.gameCat;
+        return `<button type="button" data-cat="${c.id}"
+          class="gcat-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition ${
+            active ? 'bg-espresso text-creamBg border-espresso' : 'bg-creamSoft text-espresso border-espressoBorder/40'
+          }">${c.icon} ${c.label}</button>`;
       }).join('');
 
-      container.querySelectorAll('.cat-btn').forEach(btn => {
+      document.querySelectorAll('.gcat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.activeCat = btn.dataset.cat;
-          renderCategoryTabs();
-          renderMenuItems();
+          state.gameCat = btn.dataset.cat;
+          renderGameCatBar();
+          renderGameMenuGrid();
         });
       });
     }
 
-    function renderMenuItems() {
-      const grid = byId('menu-items-grid');
-      const items = MENU_ITEMS.filter(i => i.cat === state.activeCat);
-      grid.innerHTML = items.map(item => `
+    function renderGameMenuGrid() {
+      const items = MENU_ITEMS.filter(i => i.cat === state.gameCat);
+      $('game-menu-grid').innerHTML = items.map(item => `
         <button type="button" data-id="${item.id}"
-          class="menu-item-btn text-left p-2.5 sm:p-3 rounded-xl border-2 border-espresso/15 bg-parchment hover:border-terracotta hover:bg-white active:scale-95 transition flex flex-col justify-between gap-1 shadow-sm">
-          <div class="flex items-start justify-between gap-1">
-            <span class="text-xl">${item.icon}</span>
-            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${
-              item.price === 0 ? 'bg-sageLight text-sage' : 'bg-gold/30 text-espresso'
-            }">
-              ${item.price === 0 ? '免费' : formatEuro(item.price)}
-            </span>
+          class="gitem-btn text-left p-2.5 rounded-xl border-2 border-espressoBorder/50 bg-creamCard hover:bg-amberLight active:scale-95 transition flex flex-col justify-between gap-1.5">
+          <div class="flex items-start justify-between w-full gap-1">
+            <div class="shrink-0">${getCartoonSvg(item.svg, item.svgOpts)}</div>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+              item.price === 0 ? 'bg-oliveLight text-olive' : 'bg-amberLight text-espresso'
+            }">${item.price === 0 ? '免费' : fmt(item.price)}</span>
           </div>
-          <div>
-            <div class="text-xs sm:text-sm font-extrabold text-espresso leading-tight">${item.nameEs}</div>
-            <div class="text-[11px] text-espressoLight font-medium mt-0.5">${item.nameZh}</div>
-          </div>
+          <div class="text-xs font-extrabold text-espresso leading-tight">${item.nameEs}</div>
+          <div class="text-[11px] text-espressoMid font-medium leading-tight">${item.nameZh}</div>
         </button>
       `).join('');
 
-      grid.querySelectorAll('.menu-item-btn').forEach(btn => {
+      document.querySelectorAll('.gitem-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const item = getItemById(btn.dataset.id);
+          const item = MENU_ITEMS.find(i => i.id === btn.dataset.id);
           if (item) {
             state.tray.push(item);
             renderTray();
+            EsFullVoice.speakSingleWord(item.speakEs);
           }
         });
       });
     }
 
     function renderTray() {
-      const list = byId('tray-list');
-      byId('tray-count').textContent = `${state.tray.length} 件`;
-
+      $('tray-count').textContent = state.tray.length;
+      const box = $('tray-items');
       if (state.tray.length === 0) {
-        list.innerHTML = `
-          <div class="text-center text-xs text-espressoLight/70 py-10">
-            托盘是空的，请从左侧菜单<br/>点击客人点的商品或服务
-          </div>
-        `;
+        box.innerHTML = `<p class="text-xs text-espressoMid/70 text-center py-3">点选下方卡通商品，点击时只单独读出该西语单词</p>`;
         return;
       }
-
-      list.innerHTML = state.tray.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 bg-cream/70 border border-espresso/10 rounded-xl px-3 py-2 text-xs sm:text-sm animate-pop">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-base">${item.icon}</span>
+      box.innerHTML = state.tray.map((item, idx) => `
+        <div class="flex items-center justify-between bg-creamSoft border border-espressoBorder/40 rounded-xl px-2.5 py-2 text-xs">
+          <button type="button" data-word="${item.speakEs}" class="tray-word-btn flex items-center gap-2 min-w-0 text-left flex-1">
+            <div class="shrink-0">${getCartoonSvg(item.svg, { ...(item.svgOpts || {}), sm: true })}</div>
             <div class="truncate">
-              <div class="font-bold text-espresso truncate">${item.nameEs}</div>
-              <div class="text-[11px] text-espressoLight">${item.nameZh}</div>
+              <div class="font-extrabold text-espresso truncate">🔊 ${item.nameEs}</div>
+              <div class="text-[10px] text-espressoMid">${item.nameZh}</div>
             </div>
-          </div>
+          </button>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="font-extrabold text-terracottaDark">${item.price === 0 ? '免费' : formatEuro(item.price)}</span>
-            <button type="button" data-idx="${idx}" class="remove-tray-btn w-6 h-6 rounded-lg bg-espresso/10 hover:bg-terracotta hover:text-white flex items-center justify-center font-bold transition">
-              ×
-            </button>
+            <span class="font-extrabold text-terracotta">${item.price === 0 ? '免费' : fmt(item.price)}</span>
+            <button type="button" data-idx="${idx}" class="rm-tray w-6 h-6 rounded-lg bg-espresso/10 font-bold text-espresso">×</button>
           </div>
         </div>
       `).join('');
 
-      list.querySelectorAll('.remove-tray-btn').forEach(btn => {
+      box.querySelectorAll('.tray-word-btn').forEach(btn => {
+        btn.addEventListener('click', () => EsFullVoice.speakSingleWord(btn.dataset.word));
+      });
+      box.querySelectorAll('.rm-tray').forEach(btn => {
         btn.addEventListener('click', () => {
           state.tray.splice(Number(btn.dataset.idx), 1);
           renderTray();
@@ -690,302 +926,270 @@
       });
     }
 
-    // =========================================================================
-    // 4. 订单生成与核对逻辑
-    // =========================================================================
-    function generateOrder() {
-      const customer = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
-      state.currentCustomer = customer;
-      state.tray = [];
-
-      // 60% 概率用预设地道短语，40% 概率随机组合 1~2 件商品
-      let order;
-      if (Math.random() < 0.6) {
-        order = PRESET_ORDERS[Math.floor(Math.random() * PRESET_ORDERS.length)];
-      } else {
-        const count = Math.random() < 0.5 ? 1 : 2;
-        const shuffled = [...MENU_ITEMS].sort(() => 0.5 - Math.random());
-        const picked = shuffled.slice(0, count);
-        const esNames = picked.map(i => i.nameEs).join(' y ');
-        const zhNames = picked.map(i => i.nameZh).join(' 和 ');
-        const phNames = picked.map(i => i.phonetic).join(' 伊 ');
-        order = {
-          items: picked.map(i => i.id),
-          es: `¡Hola! ¿Me pones ${esNames}, por favor?`,
-          zh: `你好！能给我来 ${zhNames} 吗？`,
-          phonetic: `奥拉！美 泼内斯 ${phNames}，波尔 法沃尔？`
-        };
-      }
-
-      state.currentOrder = order;
-      byId('customer-avatar').textContent = customer.avatar;
-      byId('customer-name').textContent = customer.name;
-      byId('order-spanish').textContent = order.es;
-      byId('order-chinese').textContent = `🇨🇳 中文意思：${order.zh}`;
-      byId('order-phonetic').textContent = `🗣️ 西语谐音：${order.phonetic}`;
-      byId('hint-panel').classList.add('hidden');
-
-      // 重置界面到点单阶段
-      byId('stage-serving').classList.remove('hidden');
-      byId('stage-cashier').classList.add('hidden');
-      renderTray();
-    }
-
-    function checkServeOrder() {
+    function checkServe() {
       if (state.tray.length === 0) {
-        showToast('请先往托盘里添加客人点的商品！', 'info');
+        showToast('请先往托盘添加商品！', 'info');
         return;
       }
+      const need = state.currentOrder.map(i => i.id).sort();
+      const got = state.tray.map(i => i.id).sort();
+      const ok = need.length === got.length && need.every((v, i) => v === got[i]);
 
-      const expected = [...state.currentOrder.items].sort();
-      const actual = state.tray.map(i => i.id).sort();
-      const isMatch = expected.length === actual.length && expected.every((v, i) => v === actual[i]);
-
-      state.attempts++;
-      if (!isMatch) {
-        state.streak = 0;
+      stats.attempts++;
+      if (!ok) {
+        saveStats();
         updateStatsUI();
-        showToast('好像拿错了哦！点击“显示中文与谐音”再核对一下吧。', 'error');
+        showToast('好像拿错了哦，点「显示中文」核对一下！', 'err');
         return;
       }
-
-      state.correctAttempts++;
+      stats.correct++;
+      saveStats();
       updateStatsUI();
 
-      // 计算总价
-      const total = Number(state.tray.reduce((sum, i) => sum + i.price, 0).toFixed(2));
-      state.currentTotal = total;
-
-      // 如果是纯免费服务（如激活烟机）
-      if (total === 0) {
-        finishOrderSuccess('¡De nada! Ya está todo listo. (不客气！都帮您弄好了。)');
+      if (state.currentTotal === 0) {
+        completeOrder(0);
         return;
       }
-
-      // 进入收银结账阶段
-      startCashierPhase(total);
+      openCashier();
     }
 
-    // =========================================================================
-    // 5. 收银与找零迷你游戏
-    // =========================================================================
-    function buildPriceOptions(correctVal) {
-      const set = new Set([correctVal.toFixed(2)]);
-      const deltas = [-1.0, -0.5, -0.3, 0.2, 0.3, 0.5, 1.0, 1.2];
-      while (set.size < 4) {
-        const d = deltas[Math.floor(Math.random() * deltas.length)];
-        const candidate = Math.max(0.5, correctVal + d);
-        set.add(candidate.toFixed(2));
-      }
-      return Array.from(set).sort(() => 0.5 - Math.random());
-    }
+    function openCashier() {
+      $('phase-serve').classList.add('hidden');
+      $('phase-cashier').classList.remove('hidden');
+      $('cashier-input-area').classList.remove('hidden');
+      $('cashier-done-area').classList.add('hidden');
+      state.changeVerified = false;
 
-    function startCashierPhase(total) {
-      byId('stage-serving').classList.add('hidden');
-      byId('stage-cashier').classList.remove('hidden');
-      byId('cashier-step-total').classList.remove('hidden');
-      byId('cashier-step-change').classList.add('hidden');
-      byId('cashier-step-done').classList.add('hidden');
-
-      byId('cashier-items').innerHTML = state.tray.map(item => `
-        <div class="flex justify-between">
-          <span>${item.icon} ${item.nameEs} (${item.nameZh})</span>
-          <span class="font-bold text-espresso">${item.price === 0 ? '免费' : formatEuro(item.price)}</span>
+      $('bill-detail').innerHTML = state.currentOrder.map(i => `
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            ${getCartoonSvg(i.svg, { ...(i.svgOpts || {}), sm: true })}
+            <span>${i.nameEs}</span>
+          </div>
+          <span>${i.price === 0 ? '免费' : fmt(i.price)}</span>
         </div>
       `).join('');
 
-      const options = buildPriceOptions(total);
-      const optBox = byId('total-options');
-      optBox.innerHTML = options.map(opt => `
-        <button type="button" data-val="${opt}"
-          class="total-opt-btn py-3 px-2 rounded-xl border-2 border-espresso/20 bg-parchment hover:border-terracotta hover:bg-white font-extrabold text-base transition active:scale-95">
-          ${opt} €
-        </button>
-      `).join('');
-
-      optBox.querySelectorAll('.total-opt-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const picked = Number(btn.dataset.val);
-          state.attempts++;
-          if (Math.abs(picked - total) < 0.001) {
-            state.correctAttempts++;
-            updateStatsUI();
-            showToast('算对总价了！下一步：给客人找零。', 'success');
-            startChangePhase(total);
-          } else {
-            state.streak = 0;
-            updateStatsUI();
-            showToast(`总价不对哦，再加一遍试试！`, 'error');
-          }
-        });
-      });
-    }
-
-    function startChangePhase(total) {
-      byId('cashier-step-total').classList.add('hidden');
-      byId('cashier-step-change').classList.remove('hidden');
-
-      // 模拟客人付款面额
-      const bills = [5, 10, 20].filter(b => b >= total);
-      const paid = bills.length > 0 ? bills[Math.floor(Math.random() * Math.min(2, bills.length))] : Math.ceil(total / 5) * 5;
-      const change = Number((paid - total).toFixed(2));
-
+      const possibleBills = [5, 10, 20].filter(b => b >= state.currentTotal);
+      const paid = possibleBills.length
+        ? possibleBills[Math.floor(Math.random() * Math.min(2, possibleBills.length))]
+        : Math.ceil(state.currentTotal / 5) * 5;
       state.customerPaid = paid;
-      state.correctChange = change;
+      state.correctChange = Number((paid - state.currentTotal).toFixed(2));
 
-      byId('customer-paid-amount').textContent = formatEuro(paid);
-      byId('cashier-correct-total').textContent = formatEuro(total);
+      $('bill-total-display').textContent = fmt(state.currentTotal);
+      $('bill-paid-display').textContent = fmt(paid);
+      $('change-input').value = '';
 
-      const options = buildPriceOptions(change);
-      const optBox = byId('change-options');
-      optBox.innerHTML = options.map(opt => `
-        <button type="button" data-val="${opt}"
-          class="change-opt-btn py-3 px-2 rounded-xl border-2 border-espresso/20 bg-parchment hover:border-terracotta hover:bg-white font-extrabold text-base transition active:scale-95">
-          ${opt} €
+      const opts = new Set([state.correctChange.toFixed(2)]);
+      const deltas = [-1, -0.5, -0.2, 0.2, 0.5, 1];
+      while (opts.size < 4) {
+        const cand = Math.max(0, state.correctChange + deltas[Math.floor(Math.random() * deltas.length)]);
+        opts.add(cand.toFixed(2));
+      }
+      const arr = Array.from(opts).sort(() => 0.5 - Math.random());
+      $('change-quick-opts').innerHTML = arr.map(v => `
+        <button type="button" data-val="${v}" class="qchange-btn py-2 rounded-xl border-2 border-espressoBorder/40 bg-creamSoft font-extrabold text-xs">
+          ${v} €
         </button>
       `).join('');
 
-      optBox.querySelectorAll('.change-opt-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const picked = Number(btn.dataset.val);
-          state.attempts++;
-          if (Math.abs(picked - change) < 0.001) {
-            state.correctAttempts++;
-            finishOrderSuccess(`Aquí tiene su cambio: ${formatEuro(change)}. ¡Gracias!`);
-          } else {
-            state.streak = 0;
-            updateStatsUI();
-            showToast(`找零算错啦，用 ${paid}€ 减去 ${total.toFixed(2)}€ 试试。`, 'error');
-          }
-        });
+      document.querySelectorAll('.qchange-btn').forEach(btn => {
+        btn.addEventListener('click', () => { $('change-input').value = btn.dataset.val; });
       });
     }
 
-    function finishOrderSuccess(phrase) {
-      state.served++;
-      state.streak++;
-      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
-      state.earnings = Number((state.earnings + state.currentTotal).toFixed(2));
+    function checkChange() {
+      const val = Number($('change-input').value);
+      if (Number.isNaN(val) || $('change-input').value.trim() === '') {
+        showToast('请输入或点选应找零钱！', 'info');
+        return;
+      }
+      stats.attempts++;
+      if (Math.abs(val - state.correctChange) < 0.01) {
+        stats.correct++;
+        completeOrder(state.correctChange);
+      } else {
+        saveStats();
+        updateStatsUI();
+        showToast(`算错啦！用 ${state.customerPaid}€ 减去 ${state.currentTotal.toFixed(2)}€ 再试一次`, 'err');
+      }
+    }
+
+    function completeOrder(change) {
+      state.changeVerified = true;
+      stats.served++;
+      stats.revenue = Number((stats.revenue + state.currentTotal).toFixed(2));
+      saveStats();
       updateStatsUI();
 
-      byId('stage-serving').classList.add('hidden');
-      byId('stage-cashier').classList.remove('hidden');
-      byId('cashier-step-total').classList.add('hidden');
-      byId('cashier-step-change').classList.add('hidden');
-      byId('cashier-step-done').classList.remove('hidden');
-      byId('done-phrase').textContent = phrase;
-      showToast(`+ ${formatEuro(state.currentTotal)} 成交！`, 'success');
+      $('phase-serve').classList.add('hidden');
+      $('phase-cashier').classList.remove('hidden');
+      $('cashier-input-area').classList.add('hidden');
+      $('cashier-done-area').classList.remove('hidden');
+
+      const totalEs = EsFullVoice.formatPriceEs(state.currentTotal);
+      const changeEs = EsFullVoice.formatPriceEs(change);
+      $('cashier-speech-preview').textContent = state.currentTotal > 0
+        ? `简读示例（不含euro）：En total, ${totalEs}. El cambio es ${changeEs}.`
+        : '本单为免费服务：Es gratis.';
+      showToast(`完美成交！+ ${fmt(state.currentTotal)}`, 'ok');
     }
 
     // =========================================================================
-    // 6. 价格速查手册渲染
+    // 6. 价格速查（点卡片读西语名，点右侧「读价格」只读不含 euro 的价格）
     // =========================================================================
-    function renderGuide(filterText = '') {
-      const container = byId('guide-container');
-      const kw = filterText.trim().toLowerCase();
-
-      container.innerHTML = CATEGORIES.map(cat => {
-        const items = MENU_ITEMS.filter(i =>
-          i.cat === cat.id &&
-          (!kw || i.nameEs.toLowerCase().includes(kw) || i.nameZh.toLowerCase().includes(kw) || i.phonetic.toLowerCase().includes(kw))
-        );
-        if (items.length === 0) return '';
-
-        return `
-          <div class="bar-card rounded-2xl p-4">
-            <h3 class="text-base font-extrabold text-espresso mb-3 flex items-center gap-2 border-b border-espresso/10 pb-2">
-              <span>${cat.icon}</span>
-              <span>${cat.label}</span>
-              <span class="text-xs font-semibold text-espressoLight">(${cat.es})</span>
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              ${items.map(item => `
-                <div class="bg-parchment border border-espresso/10 rounded-xl p-3 flex items-start justify-between gap-2">
-                  <div>
-                    <div class="font-extrabold text-sm text-espresso flex items-center gap-1.5">
-                      <span>${item.icon}</span>
-                      <span>${item.nameEs}</span>
-                    </div>
-                    <div class="text-xs text-espressoLight font-medium mt-0.5">${item.nameZh} · ${item.phonetic}</div>
-                    <div class="text-[11px] text-terracottaDark font-semibold mt-1">${item.pricePhonetic}</div>
-                  </div>
-                  <div class="flex flex-col items-end gap-1.5 shrink-0">
-                    <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${
-                      item.price === 0 ? 'bg-sageLight text-sage' : 'bg-gold/30 text-espresso'
-                    }">
-                      ${item.price === 0 ? '免费' : formatEuro(item.price)}
-                    </span>
-                    <button type="button" onclick="speakSpanish('${item.nameEs.replace(/'/g, "\\'")}')"
-                      class="text-[11px] bg-espresso/10 hover:bg-espresso hover:text-white px-2 py-0.5 rounded-lg font-bold transition">
-                      🔊 读
-                    </button>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
+    function renderGuideCatBar() {
+      const allCats = [{ id: 'all', label: '全部', icon: '📋' }, ...CATEGORIES];
+      $('guide-cat-bar').innerHTML = allCats.map(c => {
+        const active = c.id === state.guideCat;
+        return `<button type="button" data-gcat="${c.id}"
+          class="guide-cat-btn shrink-0 px-3 py-1 rounded-xl text-xs font-extrabold border-2 ${
+            active ? 'bg-espresso text-creamBg border-espresso' : 'bg-creamSoft text-espresso border-espressoBorder/40'
+          }">${c.icon} ${c.label}</button>`;
       }).join('');
+
+      document.querySelectorAll('.guide-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.guideCat = btn.dataset.gcat;
+          renderGuideCatBar();
+          renderGuideList();
+        });
+      });
+    }
+
+    function renderGuideList() {
+      const kw = $('guide-search').value.trim().toLowerCase();
+      const filtered = MENU_ITEMS.filter(i => {
+        const matchCat = state.guideCat === 'all' || i.cat === state.guideCat;
+        const matchKw = !kw || i.nameEs.toLowerCase().includes(kw) || i.nameZh.toLowerCase().includes(kw) || i.phonetic.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      $('guide-list').innerHTML = filtered.map(item => `
+        <div class="retro-card rounded-2xl p-3 flex items-center justify-between gap-2">
+          <button type="button" data-word="${item.speakEs}"
+            class="guide-word-btn flex-1 flex items-center gap-3 min-w-0 text-left active:scale-[0.98] transition">
+            <div class="shrink-0">${getCartoonSvg(item.svg, item.svgOpts)}</div>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm text-espresso truncate">🔊 ${item.nameEs}</div>
+              <div class="text-xs font-bold text-terracotta truncate">${item.nameZh}</div>
+              <div class="text-[11px] text-espressoMid font-medium truncate">${item.phonetic}</div>
+            </div>
+          </button>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-espressoBorder/40 ${
+              item.price === 0 ? 'bg-oliveLight text-olive' : 'bg-amberLight text-espresso'
+            }">${item.price === 0 ? '免费' : fmt(item.price)}</span>
+            <button type="button" data-price="${item.price}"
+              class="guide-price-btn text-[11px] font-extrabold text-white bg-olive px-2.5 py-1 rounded-lg border border-espresso active:scale-95">
+              读价格
+            </button>
+          </div>
+        </div>
+      `).join('') || `<div class="text-center text-xs text-espressoMid py-6">没有找到匹配的商品</div>`;
+
+      document.querySelectorAll('.guide-word-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          EsFullVoice.speakSingleWord(btn.dataset.word);
+          showToast(`朗读单词：${btn.dataset.word}`, 'info');
+        });
+      });
+      document.querySelectorAll('.guide-price-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const p = Number(btn.dataset.price);
+          EsFullVoice.speakPriceOnly(p);
+          showToast(`读价格（不含euro）：${EsFullVoice.formatPriceEs(p)}`, 'ok');
+        });
+      });
     }
 
     // =========================================================================
-    // 7. 导航切换与事件绑定
+    // 7. 设置切换与事件绑定
     // =========================================================================
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    function refreshVoiceStyleButtons() {
+      const cur = EsFullVoice.getPriceStyle();
+      document.querySelectorAll('.voice-style-btn').forEach(btn => {
+        const isActive = btn.dataset.style === cur;
+        btn.classList.toggle('bg-amberLight', isActive);
+        btn.classList.toggle('bg-creamCard', !isActive);
+      });
+    }
+
+    document.querySelectorAll('.voice-style-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        EsFullVoice.setPriceStyle(btn.dataset.style);
+        refreshVoiceStyleButtons();
+        const sample = EsFullVoice.formatPriceEs(2.50);
+        EsFullVoice.speakPriceOnly(2.50);
+        showToast(`已切换风格：2.50 → ${sample}`, 'ok');
+      });
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('border-terracotta', 'text-white');
-          b.classList.add('border-transparent', 'text-cream/70');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const on = b.dataset.tab === target;
+          b.classList.toggle('text-amberLight', on);
+          b.classList.toggle('bg-espressoMid/60', on);
+          b.classList.toggle('font-extrabold', on);
+          b.classList.toggle('text-creamBg/70', !on);
+          b.classList.toggle('font-bold', !on);
         });
-        btn.classList.add('border-terracotta', 'text-white');
-        btn.classList.remove('border-transparent', 'text-cream/70');
-
-        byId('view-game').classList.toggle('hidden', target !== 'game');
-        byId('view-guide').classList.toggle('hidden', target !== 'guide');
-        byId('view-summary').classList.toggle('hidden', target !== 'summary');
+        $('tab-game').classList.toggle('hidden', target !== 'game');
+        $('tab-guide').classList.toggle('hidden', target !== 'guide');
+        $('tab-stats').classList.toggle('hidden', target !== 'stats');
       });
     });
 
-    byId('btn-toggle-hint').addEventListener('click', () => {
-      byId('hint-panel').classList.toggle('hidden');
+    $('btn-guest-speak').addEventListener('click', () => {
+      EsFullVoice.speakGuestRequest(state.guestSentence);
+      showToast('正在播报客人需求（无价格）', 'info');
     });
 
-    byId('btn-speak').addEventListener('click', () => {
-      if (state.currentOrder) speakSpanish(state.currentOrder.es);
+    $('btn-speak-total-change').addEventListener('click', () => {
+      const changeArg = state.changeVerified ? state.correctChange : null;
+      EsFullVoice.speakCheckoutPrice(state.currentTotal, changeArg);
+      const preview = state.currentTotal <= 0
+        ? 'Es gratis.'
+        : (changeArg !== null
+            ? `${EsFullVoice.formatPriceEs(state.currentTotal)} / cambio ${EsFullVoice.formatPriceEs(changeArg)}`
+            : `Total: ${EsFullVoice.formatPriceEs(state.currentTotal)}`);
+      showToast(`正在播报（不含euro）：${preview}`, 'info');
     });
 
-    byId('btn-next-customer').addEventListener('click', generateOrder);
-    byId('btn-done-next').addEventListener('click', generateOrder);
+    $('btn-toggle-hint').addEventListener('click', () => $('order-hint-box').classList.toggle('hidden'));
+    $('btn-skip-order').addEventListener('click', () => generateOrder(true));
+    $('btn-clear-tray').addEventListener('click', () => { state.tray = []; renderTray(); });
+    $('btn-submit-serve').addEventListener('click', checkServe);
+    $('btn-check-change').addEventListener('click', checkChange);
+    $('btn-next-after-done').addEventListener('click', () => generateOrder(true));
+    $('guide-search').addEventListener('input', renderGuideList);
 
-    byId('btn-clear-tray').addEventListener('click', () => {
-      state.tray = [];
-      renderTray();
-    });
+    const testVoiceUnlock = () => {
+      EsFullVoice.speakGuestRequest('Hola, ponme un café con leche, por favor.');
+      showToast('已触发语音测试（解锁手机音频）', 'ok');
+    };
+    $('header-test-voice').addEventListener('click', testVoiceUnlock);
+    $('btn-settings-test').addEventListener('click', testVoiceUnlock);
 
-    byId('btn-serve-order').addEventListener('click', checkServeOrder);
-
-    byId('guide-search').addEventListener('input', (e) => {
-      renderGuide(e.target.value);
-    });
-
-    byId('btn-reset-stats').addEventListener('click', () => {
-      state.streak = 0;
-      state.bestStreak = 0;
-      state.served = 0;
-      state.earnings = 0;
-      state.attempts = 0;
-      state.correctAttempts = 0;
+    $('btn-reset-stats').addEventListener('click', () => {
+      stats = { served: 0, attempts: 0, correct: 0, revenue: 0 };
+      saveStats();
       updateStatsUI();
-      showToast('今日战绩已重置！', 'info');
+      showToast('今日战绩已重置', 'info');
     });
 
-    // 初始化启动
-    renderCategoryTabs();
-    renderMenuItems();
-    renderGuide();
-    generateOrder();
+    // 初始化
+    renderGameCatBar();
+    renderGameMenuGrid();
+    renderGuideCatBar();
+    renderGuideList();
+    refreshVoiceStyleButtons();
     updateStatsUI();
+    generateOrder(false);
   </script>
 </body>
 </html>
